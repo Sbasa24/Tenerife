@@ -178,18 +178,20 @@ var PEOPLE = [
   {id:'michele',name:'Michele'},{id:'valerio',name:'Valerio'},{id:'zak',name:'Zak'},{id:'giorgione',name:'Giorgione'}
 ];
 var AMB = [
-  {id:'salute',ic:'💪',name:'Salute',q:'Come stavano il tuo corpo e la tua testa? Sonno, energia, stress, cura di te.',
+  {id:'salute',q27:'Come vuoi sentirti nelle tue giornate?',h27:'Più energia, più calma, più forza? Descrivi una tua giornata tipo, a fine 2027.',ic:'💪',name:'Salute',q:'Come stavano il tuo corpo e la tua testa? Sonno, energia, stress, cura di te.',
    sug:['Allenarmi 3 volte a settimana','Dormire almeno 7 ore a notte','Camminare 8.000 passi al giorno','Fare un check-up entro marzo']},
-  {id:'lavoro',ic:'💼',name:'Lavoro e soldi',q:'Cosa ti ha dato e cosa ti ha tolto il lavoro quest\'anno? E i soldi, come li hai vissuti?',
+  {id:'lavoro',q27:'Cosa ti darebbe davvero, riuscirci?',h27:'Più libertà, più sicurezza, più soddisfazione? Cosa cambierebbe per te.',ic:'💼',name:'Lavoro e soldi',q:'Cosa ti ha dato e cosa ti ha tolto il lavoro quest\'anno? E i soldi, come li hai vissuti?',
    sug:['Fare 1 corso di formazione entro giugno','Mettere da parte il 10% dello stipendio ogni mese','Chiedere un feedback ogni 3 mesi','Leggere 1 libro del mio settore ogni 2 mesi']},
-  {id:'famiglia',ic:'👨‍👩‍👧',name:'Famiglia',q:'Com\'è stato il rapporto con la tua famiglia? Più vicino, più lontano, diverso?',
+  {id:'famiglia',q27:'Quale momento con la tua famiglia vuoi ricordare a fine 2027?',h27:'Una cena, un viaggio, una telefonata, una parola detta finalmente.',ic:'👨‍👩‍👧',name:'Famiglia',q:'Com\'è stato il rapporto con la tua famiglia? Più vicino, più lontano, diverso?',
    sug:['Chiamare i miei 2 volte a settimana','1 pranzo al mese tutti insieme','1 viaggio con la mia famiglia','Farmi insegnare 3 ricette di casa']},
-  {id:'amore',ic:'❤️',name:'Amore',q:'In coppia o single: com\'è stata la tua vita sentimentale? Anche una fine può insegnare molto.',
+  {id:'amore',q27:'Che amore vuoi dare e ricevere quest\'anno?',h27:'Che tu sia in coppia o single: come vuoi amare, e come vuoi essere amato.',ic:'❤️',name:'Amore',q:'In coppia o single: com\'è stata la tua vita sentimentale? Anche una fine può insegnare molto.',
    sug:['Dire sì a 1 invito o esperienza nuova al mese','Fare io la prima mossa, senza aspettare','Iscrivermi a 1 corso o gruppo per conoscere gente nuova','1 serata al mese da solo con me, per capire cosa voglio','In coppia: 1 serata solo per noi ogni settimana','In coppia: 1 weekend fuori ogni 3 mesi']},
-  {id:'amicizie',ic:'🫂',name:'Amicizie',q:'Chi c\'è stato davvero? Chi hai ritrovato, chi hai lasciato andare, chi è arrivato?',
+  {id:'amicizie',q27:'Quali amicizie vuoi coltivare, e cosa ci metti tu?',h27:'Le persone a cui vuoi stare più vicino, e il tuo primo gesto verso di loro.',ic:'🫂',name:'Amicizie',q:'Chi c\'è stato davvero? Chi hai ritrovato, chi hai lasciato andare, chi è arrivato?',
    sug:['1 cena col gruppo al mese','Sentire 1 amico lontano ogni settimana','Organizzare 1 viaggio di gruppo','Conoscere 5 persone nuove']},
-  {id:'passioni',ic:'🌍',name:'Passioni e tempo per me',q:'Quali momenti ti hanno fatto sentire davvero te? Viaggi, hobby, tempo solo tuo.',
-   sug:['Visitare 3 posti nuovi','Leggere 1 libro al mese','Imparare 1 nuova abilità entro giugno','1 ora a settimana per il mio hobby']}
+  {id:'passioni',q27:'Cosa ti fa sentire vivo, e quanto spazio vuoi dargli?',h27:'Quello che fai senza guardare l\'orologio.',ic:'🌍',name:'Passioni e tempo per me',q:'Quali momenti ti hanno fatto sentire davvero te? Viaggi, hobby, tempo solo tuo.',
+   sug:['Visitare 3 posti nuovi','Leggere 1 libro al mese','Imparare 1 nuova abilità entro giugno','1 ora a settimana per il mio hobby']},
+  {id:'altro',ic:'✨',name:'Altro',q27:'Cos\'altro vuoi portare con te nel 2027?',h27:'Un progetto, un sogno, un cambiamento che non sta da nessun\'altra parte.',q:'Quello che non sta negli altri ambiti: una casa nuova, un progetto, una scoperta, un pensiero che ti porti dietro.',
+   sug:['Iniziare quel progetto che rimando da tempo','Sistemare casa: 1 stanza al mese','Fare volontariato 1 volta al mese','Scrivere 3 righe di diario ogni sera']}
 ];
 var FREQ = ['Ogni giorno','Più volte a settimana','Ogni settimana','Ogni mese','Ogni 3 mesi','Una volta'];
 var CHECKS = [['20270401','1 aprile'],['20270701','1 luglio'],['20271001','1 ottobre']];
@@ -262,13 +264,13 @@ function render(){
   }
   else if (id === 'in26'){
     html = '<section class="screen"><p class="eyebrow">Parte 1</p><h2>📖 Il mio <span class="gold">2026</span></h2>'
-      + '<p class="lead">Sei ambiti, uno alla volta. Nessuno leggerà queste righe tranne te, quindi puoi essere sincero fino in fondo. Non c\'è un anno giusto o sbagliato: c\'è solo il tuo.</p>'
+      + '<p class="lead">Sette ambiti, uno alla volta, più uno libero per tutto il resto. Nessuno leggerà queste righe tranne te, quindi puoi essere sincero fino in fondo. Non c\'è un anno giusto o sbagliato: c\'è solo il tuo.</p>'
       + '<span class="private">🔒 Solo per te</span>'
       + '<div class="panel"><p class="small">Per ogni ambito:</p><div class="how"><div><b>Com\'è andata davvero?</b> Poche righe, come le diresti a un amico.</div><div><b>Quanto ne sei soddisfatto?</b> Da 1 a 10, solo per te.</div><div><b>Cosa hai capito di te?</b> Anche da quello che è andato storto.</div><div><b>Una parola</b> che lo riassume.</div></div><p class="small">Puoi saltare un ambito se non ti va.</p></div></section>';
   }
   else if (id.indexOf('a26:') === 0){
     var a = ambById(id.slice(4)), d = S.y26[a.id], n = AMB.indexOf(a)+1;
-    html = '<section class="screen"><p class="eyebrow">Il mio 2026 · '+n+' di 6</p>'
+    html = '<section class="screen"><p class="eyebrow">Il mio 2026 · '+n+' di '+AMB.length+'</p>'
       + '<div class="amb-head"><span class="amb-ic">'+a.ic+'</span><h2>'+a.name+'</h2></div>'
       + '<div class="panel">'
       + fieldTA('story','Com\'è andata davvero?',a.q,d.story)
@@ -289,10 +291,10 @@ function render(){
   }
   else if (id.indexOf('a27:') === 0){
     var b = ambById(id.slice(4)), e = S.y27[b.id], m = AMB.indexOf(b)+1, w26 = S.y26[b.id].word;
-    html = '<section class="screen"><p class="eyebrow">Il mio 2027 · '+m+' di 6</p>'
+    html = '<section class="screen"><p class="eyebrow">Il mio 2027 · '+m+' di '+AMB.length+'</p>'
       + '<div class="amb-head"><span class="amb-ic">'+b.ic+'</span><div><h2>'+b.name+'</h2>'+(w26?'<p class="small">Nel 2026 era: <b>'+esc(w26)+'</b></p>':'')+'</div></div>'
       + '<div class="panel">'+fieldIN('w27','Come vuoi sentirti qui, a fine 2027?','Una parola. es. In pace',e.word)
-      + fieldTA('why','Perché ci tieni?','Il motivo vero: quello che ti farà ripartire nei giorni no.',e.why,70) + '</div>'
+      + fieldTA('why',b.q27,b.h27,e.why,70) + '</div>'
       + (b.id==='amore' ? '<p class="small">In coppia o single, scegli quello che fa per te: anche mettersi in gioco è un obiettivo.</p>' : '')
       + '<div class="field"><span class="lbl">I tuoi obiettivi <span class="hint">· quanti vuoi, anche nessuno</span></span></div>'
       + '<div id="goals" style="display:flex;flex-direction:column;gap:12px">' + e.goals.map(function(g,i){ return goalHTML(g,i); }).join('') + '</div>'
@@ -351,7 +353,9 @@ function render(){
       + '<div class="row"><button type="button" class="btn primary" id="shareCard">📤 Condividi la card</button><button type="button" class="btn" id="copyText">💬 Copia il testo</button></div></div>'
       + '<div class="panel"><p class="eyebrow">🔔 Non perderti per strada</p><p class="small">I propositi non falliscono a febbraio: si dimenticano. Scegli ogni quanto vuoi un promemoria nel calendario per fermarti 5 minuti e rileggere i tuoi obiettivi. Aggiungiamo anche il 31 dicembre, per la lettera.</p>'
       + '<div class="chips">' + [['1w','Ogni settimana'],['2w','Ogni 2 settimane'],['1m','Ogni mese']].map(function(r){ return '<button type="button" class="chip" data-remind="'+r[0]+'" aria-pressed="'+(S.remind===r[0])+'">'+r[1]+'</button>'; }).join('') + '</div>'
-      + '<button type="button" class="btn" id="icsBtn">🔔 Aggiungi il promemoria al calendario</button><p class="small">La domenica alle 19, a partire dal 10 gennaio. Puoi spostarlo dal calendario quando vuoi.</p></div>'
+      + '<div class="row"><a class="btn" id="remApple" href="#">🍎 Calendario iPhone</a><a class="btn" id="remGoogle" href="#" target="_blank" rel="noopener">📅 Google Calendar</a></div>'
+      + '<p class="small">Tocca quello che usi: si apre subito il calendario con il promemoria pronto, devi solo confermare con <b>Aggiungi</b>. Arriva la domenica alle 19, dal 10 gennaio; il 31 dicembre c\'è anche quello della lettera. Su iPhone, se hai aperto il link da WhatsApp, passa prima a Safari.</p>'
+      + '<a class="small" id="remLetter" href="#" target="_blank" rel="noopener" style="color:var(--champagne)">💌 Google Calendar: aggiungi anche il promemoria della lettera (31/12/2027)</a></div>'
       + '<div class="panel" style="text-align:center;align-items:center"><h2>Buon <span class="gold">2027</span>, '+esc(person(S.person).name)+' ✨</h2><p class="small">Per i check torna qui: trovi tutto quello che hai scritto.</p></div></section>';
     nextLabel = '🎆 Fatto';
   }
@@ -426,12 +430,11 @@ $screen.addEventListener('click', function(ev){
   if ('delgoal' in t.dataset){ S.y27[id.slice(4)].goals.splice(+t.dataset.delgoal,1); save(); render(); return; }
   if (t.dataset.freq){ var box = t.closest('.goal'), g = S.y27[id.slice(4)].goals[+box.dataset.g]; g.freq = g.freq===t.dataset.freq ? '' : t.dataset.freq;
     box.querySelectorAll('[data-freq]').forEach(function(c){ c.setAttribute('aria-pressed', c.dataset.freq===g.freq); }); refreshGoal(box,g); save(); return; }
-  if (t.dataset.remind){ S.remind = t.dataset.remind; save(); document.querySelectorAll('[data-remind]').forEach(function(c){ c.setAttribute('aria-pressed', c.dataset.remind===S.remind); }); return; }
+  if (t.dataset.remind){ S.remind = t.dataset.remind; save(); document.querySelectorAll('[data-remind]').forEach(function(c){ c.setAttribute('aria-pressed', c.dataset.remind===S.remind); }); remLinks(); return; }
   if (t.id === 'regen'){ S.letterEdited = false; S.letter = composeLetter(); document.getElementById('letterTxt').value = S.letter; save(); toast('Lettera riscritta'); return; }
   if (t.id === 'copyLetter'){ copy(S.letter, 'Lettera copiata'); return; }
   if (t.id === 'copyText'){ copy(shareText(), 'Testo copiato: incollalo su WhatsApp'); return; }
   if (t.id === 'shareCard'){ shareCard(); return; }
-  if (t.id === 'icsBtn'){ downloadICS(); return; }
 });
 $screen.addEventListener('input', function(ev){
   var el = ev.target, id = STEPS[step];
@@ -459,7 +462,7 @@ function after(id){
     function upd(){ try { localStorage.setItem('mio2027:mail', m.value); } catch(e){}
       b.href = 'mailto:' + encodeURIComponent(m.value.trim()) + '?subject=' + encodeURIComponent('💌 Da me, 1° gennaio 2027') + '&body=' + encodeURIComponent(fullLetter()); }
     m.addEventListener('input', upd); document.getElementById('letterTxt').addEventListener('input', upd); document.getElementById('diary').addEventListener('change', upd); upd(); }
-  if (id === 'share' && S.share !== 'none') drawCard();
+  if (id === 'share'){ remLinks(); if (S.share !== 'none') drawCard(); }
 }
 
 /* ---------- lettera ---------- */
@@ -481,7 +484,7 @@ function composeLetter(){
   if (gs.length){ L.push(''); L.push('E mi sono promess' + (fem?'a':'o') + ' questo:');
     AMB.forEach(function(a){ var list = S.y27[a.id].goals.filter(function(g){ return g.text.trim(); }); if (!list.length) return;
       L.push(''); L.push(a.name.toUpperCase() + (S.y27[a.id].word.trim() ? ' (' + S.y27[a.id].word.trim() + ')' : ''));
-      if (S.y27[a.id].why.trim()) L.push('Perché ci tengo: ' + S.y27[a.id].why.trim());
+      if (S.y27[a.id].why.trim()) L.push(S.y27[a.id].why.trim());
       list.forEach(function(g){ L.push('• ' + g.text.trim());
         if (g.first.trim()) L.push('   primo passo: ' + g.first.trim() + (g.firstDate ? ' (entro il ' + itDate(g.firstDate) + ')' : ''));
         if (g.ifx.trim() && g.then.trim()) L.push('   piano B: se ' + g.ifx.trim() + ', allora ' + g.then.trim()); }); }); }
@@ -572,19 +575,18 @@ function icsEsc(s){ return String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').r
 function nextDay(d){ var x = new Date(+d.slice(0,4), +d.slice(4,6)-1, +d.slice(6,8)+1); return '' + x.getFullYear() + String(x.getMonth()+1).padStart(2,'0') + String(x.getDate()).padStart(2,'0'); }
 function ev(id, d, sum, desc){ return ['BEGIN:VEVENT','UID:'+id+'@mio2027','DTSTAMP:20270101T000000Z','DTSTART;VALUE=DATE:'+d,'DTEND;VALUE=DATE:'+nextDay(d),'SUMMARY:'+icsEsc(sum),'DESCRIPTION:'+icsEsc(desc),
   'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(sum),'TRIGGER:PT9H','END:VALARM','END:VEVENT']; }
-function downloadICS(){
-  var gs = allGoals(), rule = S.remind==='1w' ? 'FREQ=WEEKLY;INTERVAL=1' : S.remind==='1m' ? 'FREQ=MONTHLY;INTERVAL=1' : 'FREQ=WEEKLY;INTERVAL=2';
+function remLinks(){
+  var ap = document.getElementById('remApple'), go = document.getElementById('remGoogle'), le = document.getElementById('remLetter'); if (!ap) return;
+  var rule = S.remind==='1w' ? 'FREQ=WEEKLY;INTERVAL=1' : S.remind==='1m' ? 'FREQ=MONTHLY;INTERVAL=1' : 'FREQ=WEEKLY;INTERVAL=2';
+  ap.href = 'promemoria-' + S.remind + '.ics';
   var desc = 'Fermati 5 minuti. Rileggi i tuoi obiettivi e chiediti: cosa ho fatto? Cosa mi sta frenando? Qual è il prossimo passo?\n\n'
     + (S.word.trim() ? 'La tua parola: ' + S.word.trim().toUpperCase() + '\n\n' : '')
-    + gs.map(function(x){ return x.a.ic + ' ' + x.g.text.trim(); }).join('\n') + '\n\nRiapri: ' + SITE;
-  var L = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Il mio 2027//IT','CALSCALE:GREGORIAN','METHOD:PUBLISH',
-    'BEGIN:VEVENT','UID:check-'+S.person+'@mio2027','DTSTAMP:20270101T000000Z','DTSTART:20270110T190000','DTEND:20270110T191500','RRULE:'+rule+';UNTIL=20271231T235959',
-    'SUMMARY:'+icsEsc('🔔 Check dei miei obiettivi 2027'),'DESCRIPTION:'+icsEsc(desc),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc('Check dei miei obiettivi'),'TRIGGER:PT0M','END:VALARM','END:VEVENT'];
-  L = L.concat(ev('lettera-'+S.person, '20271231', '💌 Oggi arriva la tua lettera', 'Leggila con calma. Festeggia quello che hai fatto, perdona quello che non hai fatto, e scrivi quella per il 2028: ' + SITE));
-  L.push('END:VCALENDAR');
-  var blob = new Blob([L.join('\r\n')], {type:'text/calendar;charset=utf-8'}), a = document.createElement('a');
-  a.href = URL.createObjectURL(blob); a.download = 'promemoria-2027.ics'; document.body.appendChild(a); a.click(); a.remove();
-  toast('File calendario pronto: aprilo per aggiungere il promemoria');
+    + allGoals().map(function(x){ return x.a.ic + ' ' + x.g.text.trim(); }).join('\n') + '\n\nRiapri: ' + SITE;
+  go.href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('🔔 Check dei miei obiettivi 2027')
+    + '&dates=20270110T190000/20270110T191500&ctz=Europe/Rome&recur=' + encodeURIComponent('RRULE:' + rule + ';UNTIL=20271231T235959Z')
+    + '&details=' + encodeURIComponent(desc);
+  le.href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('💌 Oggi arriva la tua lettera')
+    + '&dates=20271231/20280101&details=' + encodeURIComponent('Leggila con calma. Festeggia quello che hai fatto, perdona quello che non hai fatto, e scrivi quella per il 2028: ' + SITE);
 }
 
 /* ---------- effetti ---------- */
