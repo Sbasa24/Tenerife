@@ -300,8 +300,8 @@ function render(){
   else if (id.indexOf('a27:') === 0){
     var b = ambById(id.slice(4)), e = S.y27[b.id], m = AMB.indexOf(b)+1, w26 = S.y26[b.id].word;
     html = '<section class="screen"><p class="eyebrow">Il mio 2027 · '+m+' di '+AMB.length+'</p>'
-      + '<div class="amb-head"><span class="amb-ic">'+b.ic+'</span><div><h2>'+b.name+'</h2>'+(w26?'<p class="small">Nel 2026 era: <b>'+esc(w26)+'</b></p>':'')+'</div></div>'
-      + '<div class="panel">'+fieldIN('w27','Come vuoi sentirti qui, a fine 2027?','Una parola. es. In pace',e.word)
+      + '<div class="amb-head"><span class="amb-ic">'+b.ic+'</span><div><h2>'+b.name+'</h2></div></div>'
+      + '<div class="panel">'+fieldTA('w27', w26 ? 'Il 2026, per te, in questo ambito è stato <span class="gold">«'+esc(w26)+'»</span>. Nel 2027 cosa vuoi che accada?' : 'Nel 2027, in questo ambito, cosa vuoi che accada?', 'Racconta il 2027 che vorresti, come se fosse già successo.', e.word, 70)
       + fieldTA('why',b.q27,b.h27,e.why,70) + '</div>'
       + (b.id==='amore' ? '<p class="small">In coppia o single, scegli quello che fa per te: anche mettersi in gioco è un obiettivo.</p>' : '')
       + '<div class="field"><span class="lbl">I tuoi obiettivi <span class="hint">· quanti vuoi, anche nessuno</span></span></div>'
@@ -326,6 +326,12 @@ function render(){
     if (!S.letterEdited) S.letter = composeLetter();
     html = '<section class="screen"><p class="eyebrow">Parte 3</p><h2>💌 Una lettera a te,<br><span class="gold">tra un anno</span></h2>'
       + '<p class="lead">Il 31 dicembre 2027 la riaprirai. Scrivi come se parlassi a un amico che non vedi da un anno.</p>'
+      + '<div class="panel"><p class="eyebrow">Come funziona</p><div class="how">'
+      + '<div><b>1 · Scrivi</b> · rispondi alle 3 domande qui sotto: la lettera si scrive da sola con le tue parole. Rileggila e cambiala come vuoi.</div>'
+      + '<div><b>2 · Apri l\'email</b> · in fondo alla pagina scrivi la tua email e tocca <b>Apri l\'email</b>: si apre la posta con la lettera già dentro.</div>'
+      + '<div><b>3 · Non premere Invia!</b> · programmala per il <b>31 dicembre 2027</b>. Gmail: <b>⋮ → Programma invio</b>. iPhone: <b>tieni premuta la freccia → Invia più tardi</b>.</div>'
+      + '<div><b>4 · Controlla</b> · deve comparire tra i <b>Programmati</b> (Gmail) o in <b>Invia più tardi</b> (iPhone). Fatto: ci rivediamo tra un anno. 💌</div>'
+      + '</div></div>'
       + '<div class="panel">'
       + fieldTA('grato','Di cosa sei grato oggi?','Persone, cose, momenti di questo 1° gennaio.',S.letterQ.grato,70)
       + fieldTA('spero','Chi speri di essere tra un anno?','Non cosa avrai, ma come sarai.',S.letterQ.spero,70)
@@ -491,7 +497,8 @@ function composeLetter(){
   var gs = allGoals();
   if (gs.length){ L.push(''); L.push('E mi sono promess' + (fem?'a':'o') + ' questo:');
     AMB.forEach(function(a){ var list = S.y27[a.id].goals.filter(function(g){ return g.text.trim(); }); if (!list.length) return;
-      L.push(''); L.push(a.name.toUpperCase() + (S.y27[a.id].word.trim() ? ' (' + S.y27[a.id].word.trim() + ')' : ''));
+      L.push(''); L.push(a.name.toUpperCase() + (S.y26[a.id].word.trim() ? ' (nel 2026: ' + S.y26[a.id].word.trim() + ')' : ''));
+      if (S.y27[a.id].word.trim()) L.push('Cosa voglio che accada: ' + S.y27[a.id].word.trim());
       if (S.y27[a.id].why.trim()) L.push(S.y27[a.id].why.trim());
       list.forEach(function(g){ L.push('• ' + g.text.trim());
         if (g.first.trim()) L.push('   primo passo: ' + g.first.trim() + (g.firstDate ? ' (entro il ' + itDate(g.firstDate) + ')' : ''));
