@@ -107,6 +107,12 @@ textarea:focus,input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(24
 canvas.preview{width:100%;height:auto;border-radius:16px;border:1px solid var(--line);display:block}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:20;background:var(--foam);color:var(--night);font-weight:700;font-size:14px;padding:10px 16px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.4);opacity:0;transition:opacity .25s;pointer-events:none}
 .toast.on{opacity:1}
+.sat{display:flex;gap:14px;align-items:center;padding:12px;border-radius:16px;background:rgba(4,10,28,.4)}
+.sat img{width:96px;height:96px;border-radius:50%;border:3px solid rgba(255,255,255,.85);flex:0 0 auto}
+.sat-r{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.sat-r b{font-size:16px;color:var(--champagne);font-variant-numeric:tabular-nums}
+.sat-sc{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--muted)}
+input[type=range]{width:100%;accent-color:var(--gold);height:28px}
 /* passaggio 2026 → 2027 */
 .pass{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:radial-gradient(70% 60% at 50% 45%,#16295a,#060c1d);transition:opacity .6s}
 .pass.gone{opacity:0;pointer-events:none}
@@ -127,10 +133,12 @@ canvas.preview{width:100%;height:auto;border-radius:16px;border:1px solid var(--
   background:radial-gradient(80% 60% at 50% 40%,#16295a,#060c1d);transition:opacity .6s ease,visibility .6s}
 .intro.gone{opacity:0;visibility:hidden;pointer-events:none}
 .intro canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.intro .q{position:relative;font-size:clamp(21px,5.8vw,32px);font-weight:600;line-height:1.3;color:var(--foam);max-width:19ch;margin:0;opacity:0;transform:translateY(10px);animation:qin .9s .2s ease forwards}
-.vivi{display:block;font-weight:800;font-size:clamp(50px,16vw,110px);line-height:1.05;margin:12px auto 0;padding:0 .12em;opacity:0;transform:scale(.2);
+.intro .q{position:relative;font-size:clamp(26px,7vw,40px);font-weight:700;line-height:1.2;color:var(--foam);max-width:16ch;letter-spacing:-.01em;margin:0;opacity:0;transform:translateY(10px);animation:qin .9s .2s ease forwards}
+.vivi{display:block;font-weight:800;font-size:clamp(76px,25vw,160px);line-height:1;margin:14px auto 0;padding:0 .1em;opacity:0;transform:scale(.2);letter-spacing:-.03em;filter:drop-shadow(0 0 28px rgba(255,122,89,.55));
   background:linear-gradient(90deg,#f3c56b,#ff7a59,#ff4f9a,#a46bff,#4fc3ff,#6fe0b0,#ffd23f,#f3c56b);background-size:300% 100%;
   -webkit-background-clip:text;background-clip:text;color:transparent;animation:boom2 1.1s 1.6s cubic-bezier(.2,1.6,.4,1) forwards,shine 3s linear infinite}
+.intro::after{content:"";position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;animation:flash .7s 1.75s ease-out}
+@keyframes flash{0%{opacity:.55}100%{opacity:0}}
 .intro .skip{position:absolute;bottom:max(18px,env(safe-area-inset-bottom,0px));left:0;right:0;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);opacity:.75}
 @keyframes qin{to{opacity:1;transform:none}}
 @keyframes boom2{0%{transform:scale(.2) rotate(-6deg);opacity:0}60%{transform:scale(1.15) rotate(2deg);opacity:1}100%{transform:scale(1);opacity:1}}
@@ -142,7 +150,7 @@ canvas.preview{width:100%;height:auto;border-radius:16px;border:1px solid var(--
 <body>
 <div class="intro" id="intro" role="dialog" aria-label="Benvenuti nel 2027">
   <canvas id="introFw"></canvas>
-  <p class="q">Nel nuovo anno, per fare la differenza, bisogna<span class="vivi">VIVERLO</span></p>
+  <p class="q">Il 2027 non si aspetta.<span class="vivi">SI VIVE.</span></p>
   <span class="skip">Tocca per entrare</span>
 </div>
 <div class="wrap">
@@ -170,17 +178,17 @@ var PEOPLE = [
   {id:'michele',name:'Michele'},{id:'valerio',name:'Valerio'},{id:'zak',name:'Zak'},{id:'giorgione',name:'Giorgione'}
 ];
 var AMB = [
-  {id:'salute',ic:'💪',name:'Salute',q:'Com\'è stato il tuo corpo quest\'anno? Sonno, energia, sport, testa.',
+  {id:'salute',ic:'💪',name:'Salute',q:'Come stavano il tuo corpo e la tua testa? Sonno, energia, stress, cura di te.',
    sug:['Allenarmi 3 volte a settimana','Dormire almeno 7 ore a notte','Camminare 8.000 passi al giorno','Fare un check-up entro marzo']},
-  {id:'lavoro',ic:'💼',name:'Lavoro e soldi',q:'Cosa è successo nel lavoro, nello studio, con i soldi?',
+  {id:'lavoro',ic:'💼',name:'Lavoro e soldi',q:'Cosa ti ha dato e cosa ti ha tolto il lavoro quest\'anno? E i soldi, come li hai vissuti?',
    sug:['Fare 1 corso di formazione entro giugno','Mettere da parte il 10% dello stipendio ogni mese','Chiedere un feedback ogni 3 mesi','Leggere 1 libro del mio settore ogni 2 mesi']},
-  {id:'famiglia',ic:'👨‍👩‍👧',name:'Famiglia',q:'Com\'è andata con genitori, fratelli, nonni? Cosa è cambiato?',
+  {id:'famiglia',ic:'👨‍👩‍👧',name:'Famiglia',q:'Com\'è stato il rapporto con la tua famiglia? Più vicino, più lontano, diverso?',
    sug:['Chiamare i miei 2 volte a settimana','1 pranzo al mese tutti insieme','1 viaggio con la mia famiglia','Farmi insegnare 3 ricette di casa']},
-  {id:'amore',ic:'❤️',name:'Amore',q:'Com\'è andata la tua vita di coppia o sentimentale? Anche una fine può insegnare qualcosa.',
-   sug:['1 serata solo per noi ogni settimana','1 weekend fuori ogni 3 mesi','Telefono via a cena ogni sera','Rimettermi in gioco: 1 cosa nuova al mese']},
-  {id:'amicizie',ic:'🫂',name:'Amicizie',q:'Chi c\'è stato? Chi hai ritrovato, chi hai perso, chi hai conosciuto?',
+  {id:'amore',ic:'❤️',name:'Amore',q:'In coppia o single: com\'è stata la tua vita sentimentale? Anche una fine può insegnare molto.',
+   sug:['Dire sì a 1 invito o esperienza nuova al mese','Fare io la prima mossa, senza aspettare','Iscrivermi a 1 corso o gruppo per conoscere gente nuova','1 serata al mese da solo con me, per capire cosa voglio','In coppia: 1 serata solo per noi ogni settimana','In coppia: 1 weekend fuori ogni 3 mesi']},
+  {id:'amicizie',ic:'🫂',name:'Amicizie',q:'Chi c\'è stato davvero? Chi hai ritrovato, chi hai lasciato andare, chi è arrivato?',
    sug:['1 cena col gruppo al mese','Sentire 1 amico lontano ogni settimana','Organizzare 1 viaggio di gruppo','Conoscere 5 persone nuove']},
-  {id:'passioni',ic:'🌍',name:'Passioni e tempo per me',q:'Viaggi, hobby, cose imparate, tempo tutto tuo: cosa ti ha acceso?',
+  {id:'passioni',ic:'🌍',name:'Passioni e tempo per me',q:'Quali momenti ti hanno fatto sentire davvero te? Viaggi, hobby, tempo solo tuo.',
    sug:['Visitare 3 posti nuovi','Leggere 1 libro al mese','Imparare 1 nuova abilità entro giugno','1 ora a settimana per il mio hobby']}
 ];
 var FREQ = ['Ogni giorno','Più volte a settimana','Ogni settimana','Ogni mese','Ogni 3 mesi','Una volta'];
@@ -188,8 +196,8 @@ var CHECKS = [['20270401','1 aprile'],['20270701','1 luglio'],['20271001','1 ott
 
 /* ---------- stato ---------- */
 var S = null, step = 0, STEPS = [];
-function blank(p){ var o = {person:p, y26:{}, close:{best:'',leave:''}, y27:{}, word:'', buddy:'', letterQ:{grato:'',spero:'',ricorda:''}, letter:'', letterEdited:false, includeDiary:true, share:'word', shareGoals:{}, step:0};
-  AMB.forEach(function(a){ o.y26[a.id] = {story:'',lesson:'',word:''}; o.y27[a.id] = {word:'',goals:[]}; }); return o; }
+function blank(p){ var o = {person:p, y26:{}, close:{best:'',leave:''}, y27:{}, word:'', buddy:'', letterQ:{grato:'',spero:'',ricorda:''}, letter:'', letterEdited:false, includeDiary:true, share:'word', shareGoals:{}, remind:'2w', step:0};
+  AMB.forEach(function(a){ o.y26[a.id] = {story:'',lesson:'',word:'',sat:0}; o.y27[a.id] = {word:'',why:'',goals:[]}; }); return o; }
 function key(p){ return 'mio2027:' + p; }
 function save(){ if (!S) return; S.step = step; try { localStorage.setItem(key(S.person), JSON.stringify(S)); localStorage.setItem('mio2027:last', S.person); } catch(e){} }
 function load(p){ try { var t = localStorage.getItem(key(p)); if (t){ var o = JSON.parse(t), b = blank(p); for (var k in b) if (!(k in o)) o[k] = b[k]; return o; } } catch(e){} return null; }
@@ -211,14 +219,12 @@ var NUMW = /\b(un|una|uno|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|venti
 function refDay(){ var t = new Date(); t.setHours(0,0,0,0); var j = new Date(2027,0,1); return t > j ? t : j; }
 function scoreGoal(g){
   var s = 0, tips = [];
-  if (/\d/.test(g.text) || NUMW.test(g.text)) s += 20; else tips.push('Mettici un numero: quanto, quante volte, entro quando.');
-  if (g.freq) s += 20; else tips.push('Decidi ogni quanto lo fai.');
-  if (g.first && g.first.trim().length >= 6) s += 20; else tips.push('Scrivi un primo passo piccolo, da fare subito.');
+  if (/\d/.test(g.text) || NUMW.test(g.text)) s += 25; else tips.push('Mettici un numero: quanto, quante volte, entro quando. Ciò che si misura si fa.');
+  if (g.first && g.first.trim().length >= 6) s += 25; else tips.push('Scrivi un primo passo piccolo, così piccolo che non puoi dire di no.');
   if (g.firstDate){ var d = new Date(g.firstDate+'T00:00:00'), r = refDay(), lim = new Date(r); lim.setDate(lim.getDate()+8);
-    if (d >= r && d <= lim) s += 10; else tips.push('Fissa il primo passo entro 7 giorni: più aspetti, meno parte.'); }
+    if (d >= r && d <= lim) s += 15; else tips.push('Fissa il primo passo entro 7 giorni: più aspetti, meno parte.'); }
   else tips.push('Dai una data al primo passo, entro 7 giorni.');
-  if (g.ifx && g.ifx.trim() && g.then && g.then.trim()) s += 20; else tips.push('Prepara il piano B: se succede ___, allora faccio ___.');
-  if (S && S.buddy) s += 10;
+  if (g.ifx && g.ifx.trim() && g.then && g.then.trim()) s += 35; else tips.push('Pensa al giorno in cui non avrai voglia. Cosa farai? Se succede ___, allora faccio ___.');
   return {s:s, tips:tips};
 }
 function level(s){ return s >= 90 ? ['🚀','Pronto all\'azione','s-high'] : s >= 70 ? ['🔥','Quasi pronto','s-high'] : s >= 40 ? ['💭','Buone intenzioni','s-mid'] : ['🌫️','Sogno nel cassetto','s-low']; }
@@ -239,13 +245,13 @@ function render(){
   if (id === 'intro'){
     html = '<section class="screen"><p class="eyebrow">1 gennaio 2027 · Tenerife</p>'
       + '<h1>Il 2027<br><span class="gold">inizia adesso</span></h1>'
-      + '<p class="lead">Prima ci guardiamo indietro, poi scegliamo dove andare. E alla fine scrivi una lettera a te stesso, da rileggere tra un anno.</p>'
+      + '<p class="lead">Prima di correre avanti, fermati un momento. Guarda il tuo 2026 con onestà, scegli chi vuoi essere nel 2027 e scrivilo a te stesso, per rileggerlo tra un anno.</p>'
       + '<div class="panel"><div class="how">'
-      + '<div><b>📖 Il mio 2026</b> · per ogni ambito racconti com\'è andata, cosa ti porti via e una parola. Resta solo sul tuo telefono.</div>'
+      + '<div><b>📖 Il mio 2026</b> · per ogni ambito racconti com\'è andata, quanto ne sei soddisfatto, cosa hai capito e una parola. Resta solo sul tuo telefono.</div>'
       + '<div><b>🚀 Il mio 2027</b> · scegli gli obiettivi e li rendi concreti con il test "dalle parole ai fatti".</div>'
       + '<div><b>💌 La lettera</b> · te la spedisci al 31 dicembre 2027.</div>'
-      + '<div><b>📲 Il gruppo</b> · condividi solo quello che vuoi tu.</div></div>'
-      + '<p class="small">Ci vogliono circa 15 minuti. Puoi fermarti quando vuoi: riaprendo il link riprendi da dove eri.</p></div></section>';
+      + '<div><b>📲 Il gruppo</b> · condividi solo quello che vuoi tu, se vuoi.</div></div>'
+      + '<p class="small">Trovati un angolo tranquillo: ci vogliono 15-20 minuti. Puoi fermarti quando vuoi, riaprendo il link riprendi da dove eri.</p></div></section>';
     nextLabel = 'Iniziamo';
   }
   else if (id === 'who'){
@@ -256,17 +262,18 @@ function render(){
   }
   else if (id === 'in26'){
     html = '<section class="screen"><p class="eyebrow">Parte 1</p><h2>📖 Il mio <span class="gold">2026</span></h2>'
-      + '<p class="lead">Sei ambiti, uno alla volta. Niente voti: non c\'è nessuno da cui farsi giudicare. Racconta, poi chiediti cosa ti porti via.</p>'
+      + '<p class="lead">Sei ambiti, uno alla volta. Nessuno leggerà queste righe tranne te, quindi puoi essere sincero fino in fondo. Non c\'è un anno giusto o sbagliato: c\'è solo il tuo.</p>'
       + '<span class="private">🔒 Solo per te</span>'
-      + '<div class="panel"><p class="small">Per ogni ambito:</p><div class="how"><div><b>Com\'è andata?</b> Poche righe, come le diresti a un amico.</div><div><b>Cosa mi porto via?</b> Una cosa imparata, anche da quello che è andato storto.</div><div><b>Una parola</b> che lo riassume.</div></div><p class="small">Puoi saltare un ambito se non ti va.</p></div></section>';
+      + '<div class="panel"><p class="small">Per ogni ambito:</p><div class="how"><div><b>Com\'è andata davvero?</b> Poche righe, come le diresti a un amico.</div><div><b>Quanto ne sei soddisfatto?</b> Da 1 a 10, solo per te.</div><div><b>Cosa hai capito di te?</b> Anche da quello che è andato storto.</div><div><b>Una parola</b> che lo riassume.</div></div><p class="small">Puoi saltare un ambito se non ti va.</p></div></section>';
   }
   else if (id.indexOf('a26:') === 0){
     var a = ambById(id.slice(4)), d = S.y26[a.id], n = AMB.indexOf(a)+1;
     html = '<section class="screen"><p class="eyebrow">Il mio 2026 · '+n+' di 6</p>'
       + '<div class="amb-head"><span class="amb-ic">'+a.ic+'</span><h2>'+a.name+'</h2></div>'
       + '<div class="panel">'
-      + fieldTA('story','Com\'è andata?',a.q,d.story)
-      + fieldTA('lesson','Cosa mi porto via?','Una cosa che hai imparato, una persona, un momento.',d.lesson,70)
+      + fieldTA('story','Com\'è andata davvero?',a.q,d.story)
+      + satHTML(d.sat)
+      + fieldTA('lesson','Cosa hai capito di te?','Una cosa che hai imparato, anche da quello che è andato storto.',d.lesson,70)
       + fieldIN('word','Una parola per questo ambito nel 2026','es. Rinascita',d.word)
       + '</div><span class="private">🔒 Resta sul tuo telefono</span></section>';
   }
@@ -276,7 +283,7 @@ function render(){
       + (words ? '<div class="chips">'+words+'</div>' : '')
       + '<div class="panel">'
       + fieldTA('best','Il momento più bello del 2026','Quello che ti torna in mente per primo.',S.close.best,70)
-      + fieldTA('leave','Cosa lasci nel 2026?','Un peso, un\'abitudine, una paura. Lo lasci qui.',S.close.leave,70)
+      + fieldTA('leave','Cosa lasci nel 2026?','Un peso, un\'abitudine, una paura. Scrivilo e lascialo qui.',S.close.leave,70)
       + '</div></section>';
     nextLabel = '🎆 Chiudi il 2026';
   }
@@ -284,19 +291,20 @@ function render(){
     var b = ambById(id.slice(4)), e = S.y27[b.id], m = AMB.indexOf(b)+1, w26 = S.y26[b.id].word;
     html = '<section class="screen"><p class="eyebrow">Il mio 2027 · '+m+' di 6</p>'
       + '<div class="amb-head"><span class="amb-ic">'+b.ic+'</span><div><h2>'+b.name+'</h2>'+(w26?'<p class="small">Nel 2026 era: <b>'+esc(w26)+'</b></p>':'')+'</div></div>'
-      + '<div class="panel">'+fieldIN('w27','Una parola per il 2027','Come vuoi che sia questo ambito? es. Equilibrio',e.word)+'</div>'
+      + '<div class="panel">'+fieldIN('w27','Come vuoi sentirti qui, a fine 2027?','Una parola. es. In pace',e.word)
+      + fieldTA('why','Perché ci tieni?','Il motivo vero: quello che ti farà ripartire nei giorni no.',e.why,70) + '</div>'
+      + (b.id==='amore' ? '<p class="small">In coppia o single, scegli quello che fa per te: anche mettersi in gioco è un obiettivo.</p>' : '')
       + '<div class="field"><span class="lbl">I tuoi obiettivi <span class="hint">· quanti vuoi, anche nessuno</span></span></div>'
       + '<div id="goals" style="display:flex;flex-direction:column;gap:12px">' + e.goals.map(function(g,i){ return goalHTML(g,i); }).join('') + '</div>'
       + '<div class="chips"><button type="button" class="chip add" data-addgoal="">+ Scrivi un obiettivo</button>'
       + b.sug.map(function(s){ return '<button type="button" class="chip" data-addgoal="'+esc(s)+'">'+esc(s)+'</button>'; }).join('') + '</div>'
-      + '<p class="small">Tocca un esempio per partire da lì e cambialo come vuoi.</p></section>';
+      + '<p class="small">Tocca un esempio per partire da lì e rendilo tuo.</p></section>';
   }
   else if (id === 'end27'){
     var gs = allGoals(), tot = totalScore(), lv = level(tot);
     html = '<section class="screen"><p class="eyebrow">Quasi fatto</p><h2>Il tuo 2027 <span class="gold">in una parola</span></h2>'
-      + '<div class="panel">' + fieldIN('word','La parola del tuo 2027','Quella che vuoi ripeterti ogni giorno. es. Coraggio',S.word)
-      + '<div class="field"><span class="lbl">Chi del gruppo ti tiene d\'occhio?</span><span class="hint">Qualcuno a cui dai il permesso di chiederti "allora, come va?"</span>'
-      + '<div class="chips">' + PEOPLE.filter(function(p){ return p.id !== S.person; }).map(function(p){ return '<button type="button" class="chip" data-buddy="'+p.name+'" aria-pressed="'+(S.buddy===p.name)+'">'+p.name+'</button>'; }).join('') + '</div></div></div>'
+      + '<div class="panel">' + fieldIN('word','La parola del tuo 2027','Quella che vuoi ripeterti nei giorni difficili. es. Coraggio',S.word)
+      + '</div>'
       + '<div class="panel"><p class="eyebrow">Test · dalle parole ai fatti</p>'
       + (gs.length ? '<div class="big-score"><div class="ring" style="--p:'+tot+'"><b>'+tot+'</b></div><div><h3>'+lv[0]+' '+lv[1]+'</h3><p class="small">Quanto sono concreti i tuoi '+gs.length+' obiettivi, in media.</p></div></div>'
         + '<ul class="list">' + gs.map(function(x){ var sc = scoreGoal(x.g), l = level(sc.s); return '<li><span>'+x.a.ic+'</span><span>'+esc(x.g.text)+(sc.tips.length?'<br><span class="small">'+esc(sc.tips[0])+'</span>':'')+'</span><span class="score '+l[2]+'">'+sc.s+'</span></li>'; }).join('') + '</ul>'
@@ -317,12 +325,16 @@ function render(){
       + '<textarea class="letter" id="letterTxt" data-f="letter">'+esc(S.letter)+'</textarea></div>'
       + '<label class="check"><input type="checkbox" id="diary" '+(S.includeDiary?'checked':'')+'> Aggiungi in fondo il mio diario del 2026 (i racconti di ogni ambito)</label>'
       + '<button type="button" class="btn ghost" id="regen">↺ Riscrivila con le ultime risposte</button></div>'
-      + '<div class="panel"><p class="eyebrow">Spediscila al 31 dicembre 2027</p>'
-      + '<div class="field"><label for="mail">La tua email</label><input type="email" id="mail" placeholder="nome@gmail.com" autocomplete="email" inputmode="email"></div>'
-      + '<a class="btn primary" id="mailBtn" href="#">📧 Apri l\'email da mandarti</a>'
-      + '<div class="how"><div><b>Gmail</b> · invece di Invia, tocca <b>⋮</b> in alto → <b>Programma invio</b> → <b>Scegli data e ora</b> → 31 dic 2027.</div>'
-      + '<div><b>Mail di iPhone</b> · <b>tieni premuta</b> la freccia blu di invio → <b>Invia più tardi…</b> → 31 dic 2027.</div></div>'
-      + '<p class="small">Oppure copiala e usa EmailToFuture, un sito gratuito che te la recapita alla data che scegli:</p>'
+      + '<div class="panel"><p class="eyebrow">Spediscila al te del 31 dicembre 2027</p>'
+      + '<p class="small">La lettera parte dalla tua email e arriva alla tua email, ma solo tra un anno. Ecco come, passo per passo.</p>'
+      + '<div class="how">'
+      + '<div><b>1 · Scrivi la tua email</b><div class="field" style="margin-top:8px"><input type="email" id="mail" placeholder="nome@gmail.com" autocomplete="email" inputmode="email" aria-label="La tua email"></div></div>'
+      + '<div><b>2 · Apri l\'email già pronta</b><br>Si apre la tua app di posta con destinatario, oggetto e lettera già scritti.<a class="btn primary" id="mailBtn" href="#" style="margin-top:10px;width:100%">📧 Apri l\'email</a></div>'
+      + '<div><b>3 · Rileggila</b><br>Togli o aggiungi quello che vuoi: è tua.</div>'
+      + '<div><b>4 · Non premere Invia!</b> Programmala:<br><br><b>Gmail</b> · tocca <b>⋮</b> (i tre puntini in alto a destra) → <b>Programma invio</b> → <b>Scegli data e ora</b> → <b>31 dic 2027, 09:00</b> → <b>Programma invio</b>.<br><br><b>Mail di iPhone</b> · <b>tieni premuta</b> la freccia blu di invio ↑ → <b>Invia più tardi…</b> → scegli <b>31 dic 2027</b> → <b>Fine</b>.</div>'
+      + '<div><b>5 · Controlla che sia partita bene</b><br>Su Gmail la trovi nella cartella <b>Programmati</b>, su iPhone nella casella <b>Invia più tardi</b>. Se c\'è, è fatta: ci rivediamo tra un anno. 💌</div>'
+      + '</div>'
+      + '<p class="small"><b>Non si apre l\'app di posta, o la lettera è tagliata?</b> Copiala e incollala in una nuova email a te stesso (stessi passi 3-5), oppure usa EmailToFuture, un sito gratuito: incolli la lettera, metti la tua email, scegli il 31/12/2027 e segui le istruzioni del sito.</p>'
       + '<div class="row"><button type="button" class="btn" id="copyLetter">📋 Copia la lettera</button><a class="btn" href="https://emailtofuture.com" target="_blank" rel="noopener">🌐 EmailToFuture</a></div></div></section>';
   }
   else if (id === 'share'){
@@ -337,8 +349,9 @@ function render(){
       + '</div></div>'
       + '<div id="cardBox" class="panel" '+(S.share==='none'?'hidden':'')+'><canvas class="preview" id="card" width="1080" height="1350"></canvas>'
       + '<div class="row"><button type="button" class="btn primary" id="shareCard">📤 Condividi la card</button><button type="button" class="btn" id="copyText">💬 Copia il testo</button></div></div>'
-      + '<div class="panel"><p class="eyebrow">Calendario</p><p class="small">Mette nel tuo calendario i primi passi, i check di gruppo (1 aprile, 1 luglio, 1 ottobre) e il 31 dicembre per rileggere la lettera.</p>'
-      + '<button type="button" class="btn" id="icsBtn">📅 Aggiungi al calendario</button></div>'
+      + '<div class="panel"><p class="eyebrow">🔔 Non perderti per strada</p><p class="small">I propositi non falliscono a febbraio: si dimenticano. Scegli ogni quanto vuoi un promemoria nel calendario per fermarti 5 minuti e rileggere i tuoi obiettivi. Aggiungiamo anche il 31 dicembre, per la lettera.</p>'
+      + '<div class="chips">' + [['1w','Ogni settimana'],['2w','Ogni 2 settimane'],['1m','Ogni mese']].map(function(r){ return '<button type="button" class="chip" data-remind="'+r[0]+'" aria-pressed="'+(S.remind===r[0])+'">'+r[1]+'</button>'; }).join('') + '</div>'
+      + '<button type="button" class="btn" id="icsBtn">🔔 Aggiungi il promemoria al calendario</button><p class="small">La domenica alle 19, a partire dal 10 gennaio. Puoi spostarlo dal calendario quando vuoi.</p></div>'
       + '<div class="panel" style="text-align:center;align-items:center"><h2>Buon <span class="gold">2027</span>, '+esc(person(S.person).name)+' ✨</h2><p class="small">Per i check torna qui: trovi tutto quello che hai scritto.</p></div></section>';
     nextLabel = '🎆 Fatto';
   }
@@ -354,16 +367,51 @@ function goalHTML(g,i){
   var sc = scoreGoal(g), l = level(sc.s);
   return '<div class="goal" data-g="'+i+'">'
     + '<div class="goal-top"><span class="lbl">Obiettivo '+(i+1)+'</span><span class="score '+l[2]+'" data-sc>'+l[0]+' '+sc.s+'</span></div>'
-    + '<div class="field"><label for="g'+g.id+'t">In concreto, con un numero</label><input type="text" id="g'+g.id+'t" data-gf="text" placeholder="es. Palestra 3 volte a settimana" value="'+esc(g.text)+'"></div>'
-    + '<div class="field"><span class="lbl">Ogni quanto?</span><div class="chips">' + FREQ.map(function(f){ return '<button type="button" class="chip" data-freq="'+f+'" aria-pressed="'+(g.freq===f)+'">'+f+'</button>'; }).join('') + '</div></div>'
+    + '<div class="field"><label for="g'+g.id+'t">Cosa farai, in concreto? <span class="hint">· con un numero</span></label><input type="text" id="g'+g.id+'t" data-gf="text" placeholder="es. Palestra 3 volte a settimana" value="'+esc(g.text)+'"></div>'
     + '<div class="field"><label for="g'+g.id+'f">Il primo passo, entro 7 giorni</label><input type="text" id="g'+g.id+'f" data-gf="first" placeholder="es. Iscrivermi in palestra" value="'+esc(g.first)+'">'
     + '<input type="date" data-gf="firstDate" aria-label="Data del primo passo" min="2027-01-01" value="'+esc(g.firstDate)+'"></div>'
-    + '<div class="field"><span class="lbl">Piano B</span><div class="ifthen"><span>Se</span><input type="text" data-gf="ifx" aria-label="Se succede" placeholder="es. piove o ho poco tempo" value="'+esc(g.ifx)+'"><span>Allora</span><input type="text" data-gf="then" aria-label="Allora faccio" placeholder="es. 20 minuti di esercizi a casa" value="'+esc(g.then)+'"></div></div>'
+    + '<div class="field"><span class="lbl">Il giorno in cui non avrai voglia <span class="hint">· piano B</span></span><div class="ifthen"><span>Se</span><input type="text" data-gf="ifx" aria-label="Se succede" placeholder="es. piove o ho poco tempo" value="'+esc(g.ifx)+'"><span>Allora</span><input type="text" data-gf="then" aria-label="Allora faccio" placeholder="es. 20 minuti di esercizi a casa" value="'+esc(g.then)+'"></div></div>'
     + '<p class="tip" data-tip '+(sc.tips.length?'':'hidden')+'>💡 '+esc(sc.tips[0]||'')+'</p>'
     + '<button type="button" class="del" data-delgoal="'+i+'">Togli questo obiettivo</button></div>';
 }
 function refreshGoal(box, g){ var sc = scoreGoal(g), l = level(sc.s), b = box.querySelector('[data-sc]'), t = box.querySelector('[data-tip]');
   b.className = 'score '+l[2]; b.textContent = l[0]+' '+sc.s; t.hidden = !sc.tips.length; t.textContent = '💡 '+(sc.tips[0]||''); }
+
+/* ---------- soddisfazione con espressioni ---------- */
+var MOOD = {ernestina:{y:132,lip:'#8c1426',by:87},flaminia:{y:129,lip:'#c4646f',by:84},giorgione:{y:133,lip:'#b5615f',by:86},michele:{y:134,lip:'#c4646f',by:88},
+  stefano:{y:135,lip:'#b5615f',by:84},valentina:{y:132,lip:'#9b3e52',by:88},valerio:{y:132,lip:'#7a3a34',by:86},zak:{y:133,lip:'#5a1f22',by:85}};
+var BROWC = {ernestina:'#2e1d16',flaminia:'#3b2418',giorgione:'#2c1f19',michele:'#5a3b26',stefano:'#2b1d17',valentina:'#8a6440',valerio:'#b5803f',zak:'#16100d'};
+var SATL = ['','Un anno durissimo','Molto pesante','Difficile','Faticoso','Così così','Discreto','Bene','Davvero bene','Benissimo','Il massimo!'];
+var moodTpl = {};
+function loadMood(id, cb){ if (moodTpl[id]) return cb(moodTpl[id]);
+  fetch('../avatar/mood/' + id + '.svg').then(function(r){ return r.text(); }).then(function(t){ moodTpl[id] = t; cb(t); }).catch(function(){ cb(null); }); }
+function moodSVG(id, v){
+  var t = moodTpl[id]; if (!t) return '../avatar/' + id + '.svg';
+  var m = MOOD[id], y = m.y, L = m.lip, D = '#5a1f22', bc = BROWC[id], by = m.by, mouth, brows = null, tears = '';
+  function sad(k){ return '<path d="M70 '+(by+2)+'c6 0 14 '+(-k*0.6)+' 20 '+(-k)+'" fill="none" stroke="'+bc+'" stroke-width="4.5" stroke-linecap="round"/>'
+    + '<path d="M110 '+(by+2-k)+'c6 '+(k*0.4)+' 14 '+k+' 20 '+k+'" fill="none" stroke="'+bc+'" stroke-width="4.5" stroke-linecap="round"/>'; }
+  function drop(x){ var ty = by + 26; return '<path d="M'+x+' '+ty+'c-3 5-4.5 9-1 11.5 3.5 1.5 6-1 5-4-1-3-2.5-5-4-7.5z" fill="#7cc8ff" stroke="#fff" stroke-width="1.2"/>'; }
+  if (v <= 2){ mouth = '<path d="M85 '+(y+7)+'c4-13 26-13 30 0z" fill="'+D+'" stroke="'+L+'" stroke-width="2.5" stroke-linejoin="round"/>'; brows = sad(8); tears = drop(74) + drop(124); }
+  else if (v <= 4){ mouth = '<path d="M88 '+(y+4)+'c6-7 18-7 24 0" fill="none" stroke="'+L+'" stroke-width="4" stroke-linecap="round"/>'; brows = sad(5); if (v===3) tears = drop(124); }
+  else if (v <= 6){ mouth = '<path d="M88 '+y+'c3-3 6-3 8 0s5 3 8 0 5-3 8 0" fill="none" stroke="'+L+'" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>'; brows = sad(v===5?4:2); }
+  else if (v <= 8){ mouth = v===7 ? '<path d="M89 '+(y-2)+'c6 5 16 5 22 0" fill="none" stroke="'+L+'" stroke-width="4" stroke-linecap="round"/>'
+      : '<path d="M86 '+(y-3)+'c6 8 22 8 28 0" fill="none" stroke="'+L+'" stroke-width="4.5" stroke-linecap="round"/>'; }
+  else { var w = v===10 ? 22 : 18, h = v===10 ? 20 : 16;
+    mouth = '<path d="M'+(100-w)+' '+(y-4)+'c4 '+h+' '+(2*w-4)+' '+h+' '+(2*w)+' 0z" fill="'+D+'" stroke="'+L+'" stroke-width="2.5" stroke-linejoin="round"/>'
+      + '<path d="M'+(102-w)+' '+(y-3)+'h'+(2*w-4)+'c-1 4-3 6-5 7H'+(107-w)+'c-2-1-4-3-5-7z" fill="#fff"/>'
+      + (v===10 ? '<path d="M90 '+(y+10)+'c5 3 15 3 20 0" fill="#e36f78"/>' : ''); }
+  var out = t.replace('<!--MOUTH-->', mouth).replace('<!--TEARS-->', tears);
+  if (brows) out = out.replace(/<!--BROWS-->[\s\S]*?<!--\/BROWS-->/, brows);
+  out = out.replace('<svg ', '<svg width="200" height="200" ');
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(out);
+}
+function satHTML(v){ var val = v || 6;
+  return '<div class="field"><label for="f-sat">Quanto ne sei soddisfatto? <span class="hint">· da 1 a 10, solo per te</span></label>'
+    + '<div class="sat"><img id="satFace" alt="" width="96" height="96" src="../avatar/'+S.person+'.svg"><div class="sat-r"><b id="satTxt">'+(v ? v + ' · ' + SATL[v] : 'Sposta il cursore')+'</b>'
+    + '<input type="range" id="f-sat" data-f="sat" min="1" max="10" step="1" value="'+val+'"><div class="sat-sc"><span>1</span><span>5</span><span>10</span></div></div></div></div>';
+}
+function updSat(v){ var f = document.getElementById('satFace'), t = document.getElementById('satTxt'); if (!f) return;
+  loadMood(S.person, function(){ f.src = moodSVG(S.person, v); }); if (t) t.textContent = v + ' · ' + SATL[v]; }
 
 /* ---------- eventi ---------- */
 document.getElementById('topRight').addEventListener('click', function(){ step = 1; render(); });
@@ -378,7 +426,7 @@ $screen.addEventListener('click', function(ev){
   if ('delgoal' in t.dataset){ S.y27[id.slice(4)].goals.splice(+t.dataset.delgoal,1); save(); render(); return; }
   if (t.dataset.freq){ var box = t.closest('.goal'), g = S.y27[id.slice(4)].goals[+box.dataset.g]; g.freq = g.freq===t.dataset.freq ? '' : t.dataset.freq;
     box.querySelectorAll('[data-freq]').forEach(function(c){ c.setAttribute('aria-pressed', c.dataset.freq===g.freq); }); refreshGoal(box,g); save(); return; }
-  if (t.dataset.buddy){ S.buddy = S.buddy===t.dataset.buddy ? '' : t.dataset.buddy; save(); render(); return; }
+  if (t.dataset.remind){ S.remind = t.dataset.remind; save(); document.querySelectorAll('[data-remind]').forEach(function(c){ c.setAttribute('aria-pressed', c.dataset.remind===S.remind); }); return; }
   if (t.id === 'regen'){ S.letterEdited = false; S.letter = composeLetter(); document.getElementById('letterTxt').value = S.letter; save(); toast('Lettera riscritta'); return; }
   if (t.id === 'copyLetter'){ copy(S.letter, 'Lettera copiata'); return; }
   if (t.id === 'copyText'){ copy(shareText(), 'Testo copiato: incollalo su WhatsApp'); return; }
@@ -388,9 +436,10 @@ $screen.addEventListener('click', function(ev){
 $screen.addEventListener('input', function(ev){
   var el = ev.target, id = STEPS[step];
   if (el.dataset.f){ var f = el.dataset.f, v = el.value;
-    if (id.indexOf('a26:')===0) S.y26[id.slice(4)][f] = v;
+    if (id.indexOf('a26:')===0){ if (f==='sat'){ S.y26[id.slice(4)].sat = +v; updSat(+v); } else S.y26[id.slice(4)][f] = v; }
     else if (id==='close26') S.close[f] = v;
     else if (id.indexOf('a27:')===0 && f==='w27') S.y27[id.slice(4)].word = v;
+    else if (id.indexOf('a27:')===0 && f==='why') S.y27[id.slice(4)].why = v;
     else if (id==='end27' && f==='word') S.word = v;
     else if (id==='letter'){ if (f==='letter'){ S.letter = v; S.letterEdited = true; } else { S.letterQ[f] = v; if (!S.letterEdited){ S.letter = composeLetter(); document.getElementById('letterTxt').value = S.letter; } } }
     save(); return; }
@@ -404,6 +453,7 @@ $screen.addEventListener('change', function(ev){
   if (el.dataset.gf === 'firstDate'){ var box = el.closest('.goal'), g = S.y27[STEPS[step].slice(4)].goals[+box.dataset.g]; g.firstDate = el.value; refreshGoal(box,g); save(); }
 });
 function after(id){
+  if (id.indexOf('a26:') === 0){ var sv = S.y26[id.slice(4)].sat; if (sv) updSat(sv); }
   if (id === 'letter'){ var m = document.getElementById('mail'), b = document.getElementById('mailBtn');
     try { m.value = localStorage.getItem('mio2027:mail') || ''; } catch(e){}
     function upd(){ try { localStorage.setItem('mio2027:mail', m.value); } catch(e){}
@@ -431,12 +481,12 @@ function composeLetter(){
   if (gs.length){ L.push(''); L.push('E mi sono promess' + (fem?'a':'o') + ' questo:');
     AMB.forEach(function(a){ var list = S.y27[a.id].goals.filter(function(g){ return g.text.trim(); }); if (!list.length) return;
       L.push(''); L.push(a.name.toUpperCase() + (S.y27[a.id].word.trim() ? ' (' + S.y27[a.id].word.trim() + ')' : ''));
-      list.forEach(function(g){ L.push('• ' + g.text.trim() + (g.freq ? ', ' + g.freq.toLowerCase() : ''));
+      if (S.y27[a.id].why.trim()) L.push('Perché ci tengo: ' + S.y27[a.id].why.trim());
+      list.forEach(function(g){ L.push('• ' + g.text.trim());
         if (g.first.trim()) L.push('   primo passo: ' + g.first.trim() + (g.firstDate ? ' (entro il ' + itDate(g.firstDate) + ')' : ''));
         if (g.ifx.trim() && g.then.trim()) L.push('   piano B: se ' + g.ifx.trim() + ', allora ' + g.then.trim()); }); }); }
-  if (S.buddy){ L.push(''); L.push('Ho chiesto a ' + S.buddy + ' di tenermi d\'occhio. Se ce l\'hai fatta, ringrazialo.'); }
   if (S.letterQ.spero.trim()){ L.push(''); L.push('Spero che tu sia diventat' + (fem?'a':'o') + ' così: ' + S.letterQ.spero.trim()); }
-  L.push(''); L.push('Se ce l\'hai fatta, festeggia: te lo sei meritato. Se no, non giudicarti. Chiediti solo cosa hai imparato, come abbiamo fatto oggi con il 2026.');
+  L.push(''); L.push('Mentre leggi, chiediti con calma: chi sei diventato? Se ce l\'hai fatta, festeggia, te lo sei meritato. Se no, non giudicarti: chiediti cosa hai imparato, come ho fatto oggi con il 2026. A volte la strada cambia, e va bene così.');
   if (S.letterQ.ricorda.trim()){ L.push(''); L.push('Non dimenticare mai: ' + S.letterQ.ricorda.trim()); }
   L.push(''); L.push('Un\'ultima cosa: prima di chiudere questa email, scrivine un\'altra al te del 2028. Facciamola diventare la nostra abitudine.');
   L.push(''); L.push('Con affetto,'); L.push(nm);
@@ -445,7 +495,7 @@ function composeLetter(){
 function fullLetter(){
   var t = S.letter;
   if (S.includeDiary){ var d = AMB.filter(function(a){ return S.y26[a.id].story.trim(); });
-    if (d.length){ t += '\n\n— — —\nIL MIO DIARIO DEL 2026\n'; d.forEach(function(a){ t += '\n' + a.name.toUpperCase() + (S.y26[a.id].word.trim() ? ' · ' + S.y26[a.id].word.trim() : '') + '\n' + S.y26[a.id].story.trim() + '\n'; }); } }
+    if (d.length){ t += '\n\n— — —\nIL MIO DIARIO DEL 2026\n'; d.forEach(function(a){ t += '\n' + a.name.toUpperCase() + (S.y26[a.id].word.trim() ? ' · ' + S.y26[a.id].word.trim() : '') + (S.y26[a.id].sat ? ' · soddisfazione ' + S.y26[a.id].sat + '/10' : '') + '\n' + S.y26[a.id].story.trim() + '\n'; }); } }
   return t + '\n\n(Scritta con ' + SITE + ')';
 }
 function itDate(s){ var m = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'], d = new Date(s+'T00:00:00'); return d.getDate() + ' ' + m[d.getMonth()]; }
@@ -457,7 +507,6 @@ function shareText(){
   if (S.word.trim()) t += '\n⭐ La mia parola: *' + S.word.trim().toUpperCase() + '*\n';
   var gs = sharedGoals();
   if (gs.length){ t += '\n🎯 I miei obiettivi:\n'; gs.forEach(function(x){ t += x.a.ic + ' ' + x.g.text.trim() + (x.g.first.trim() ? '\n   ↳ primo passo: ' + x.g.first.trim() : '') + '\n'; }); }
-  if (S.buddy && gs.length) t += '\n👀 Mi tiene d\'occhio: ' + S.buddy + '\n';
   return t + '\nFai anche tu il tuo 👉 ' + SITE;
 }
 var avatarImg = {};
@@ -499,7 +548,7 @@ function drawCard(){
         var lines = wrap(c, it.a.ic + '  ' + it.g.text.trim(), mw); lines.slice(0,2).forEach(function(l){ c.fillText(l, x, yy); yy += 50; });
         if (it.g.first.trim()){ c.font = '400 30px "Bricolage Grotesque", sans-serif'; c.fillStyle = '#ffe6b0'; c.fillText(wrap(c, '↳ primo passo: ' + it.g.first.trim(), mw)[0], x+56, yy); yy += 46; }
         yy += 28; });
-      if (S.buddy){ c.textAlign = 'center'; c.font = '500 32px "Bricolage Grotesque", sans-serif'; c.fillStyle = '#6fe0b0'; c.fillText('👀 Mi tiene d\'occhio: ' + S.buddy, W/2, Math.min(yy+20, H-110)); } }
+    }
     c.textAlign = 'center'; c.fillStyle = '#a9b6d6'; c.font = '400 26px "DM Mono", monospace'; c.fillText('sbasa24.github.io/Tenerife/propositi', W/2, H-50);
   });
 }
@@ -524,14 +573,18 @@ function nextDay(d){ var x = new Date(+d.slice(0,4), +d.slice(4,6)-1, +d.slice(6
 function ev(id, d, sum, desc){ return ['BEGIN:VEVENT','UID:'+id+'@mio2027','DTSTAMP:20270101T000000Z','DTSTART;VALUE=DATE:'+d,'DTEND;VALUE=DATE:'+nextDay(d),'SUMMARY:'+icsEsc(sum),'DESCRIPTION:'+icsEsc(desc),
   'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(sum),'TRIGGER:PT9H','END:VALARM','END:VEVENT']; }
 function downloadICS(){
-  var L = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Il mio 2027//IT','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
-  allGoals().forEach(function(x){ if (x.g.first.trim() && x.g.firstDate) L = L.concat(ev('primo-'+x.g.id, x.g.firstDate.replace(/-/g,''), '🎯 Primo passo: ' + x.g.first.trim(), x.a.name + ': ' + x.g.text.trim())); });
-  CHECKS.forEach(function(c){ L = L.concat(ev('check-'+c[0]+'-'+S.person, c[0], '🔁 Check propositi 2027 con il gruppo', 'Riapri ' + SITE + ' e guarda a che punto sei. Poi raccontalo al gruppo.')); });
-  L = L.concat(ev('lettera-'+S.person, '20271231', '💌 Rileggi la lettera del 1° gennaio', 'Oggi arriva la tua lettera. Leggila, festeggia quello che hai fatto e scrivi quella per il 2028.'));
+  var gs = allGoals(), rule = S.remind==='1w' ? 'FREQ=WEEKLY;INTERVAL=1' : S.remind==='1m' ? 'FREQ=MONTHLY;INTERVAL=1' : 'FREQ=WEEKLY;INTERVAL=2';
+  var desc = 'Fermati 5 minuti. Rileggi i tuoi obiettivi e chiediti: cosa ho fatto? Cosa mi sta frenando? Qual è il prossimo passo?\n\n'
+    + (S.word.trim() ? 'La tua parola: ' + S.word.trim().toUpperCase() + '\n\n' : '')
+    + gs.map(function(x){ return x.a.ic + ' ' + x.g.text.trim(); }).join('\n') + '\n\nRiapri: ' + SITE;
+  var L = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Il mio 2027//IT','CALSCALE:GREGORIAN','METHOD:PUBLISH',
+    'BEGIN:VEVENT','UID:check-'+S.person+'@mio2027','DTSTAMP:20270101T000000Z','DTSTART:20270110T190000','DTEND:20270110T191500','RRULE:'+rule+';UNTIL=20271231T235959',
+    'SUMMARY:'+icsEsc('🔔 Check dei miei obiettivi 2027'),'DESCRIPTION:'+icsEsc(desc),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc('Check dei miei obiettivi'),'TRIGGER:PT0M','END:VALARM','END:VEVENT'];
+  L = L.concat(ev('lettera-'+S.person, '20271231', '💌 Oggi arriva la tua lettera', 'Leggila con calma. Festeggia quello che hai fatto, perdona quello che non hai fatto, e scrivi quella per il 2028: ' + SITE));
   L.push('END:VCALENDAR');
   var blob = new Blob([L.join('\r\n')], {type:'text/calendar;charset=utf-8'}), a = document.createElement('a');
-  a.href = URL.createObjectURL(blob); a.download = 'il-mio-2027.ics'; document.body.appendChild(a); a.click(); a.remove();
-  toast('File calendario pronto: aprilo per aggiungere gli eventi');
+  a.href = URL.createObjectURL(blob); a.download = 'promemoria-2027.ics'; document.body.appendChild(a); a.click(); a.remove();
+  toast('File calendario pronto: aprilo per aggiungere il promemoria');
 }
 
 /* ---------- effetti ---------- */
@@ -570,8 +623,8 @@ function burstHere(){ var p = document.getElementById('pass'); document.getEleme
 /* ---------- intro ---------- */
 (function(){ var el = document.getElementById('intro'), done = false;
   function close(){ if (done) return; done = true; el.classList.add('gone'); setTimeout(function(){ el.remove(); }, 700); }
-  el.addEventListener('click', close); setTimeout(close, reduce ? 2600 : 6200);
-  requestAnimationFrame(function(){ fireworks(document.getElementById('introFw'), 6000); });
+  el.addEventListener('click', close); setTimeout(close, reduce ? 2600 : 6800);
+  requestAnimationFrame(function(){ fireworks(document.getElementById('introFw'), 6600); });
 })();
 /* ---------- avvio ---------- */
 try { var last = localStorage.getItem('mio2027:last'); if (last && person(last)) { S = load(last); } } catch(e){}
