@@ -145,6 +145,34 @@ input[type=range]{width:100%;accent-color:var(--gold);height:28px}
 @keyframes shine{to{background-position:300% 0}}
 @media (prefers-reduced-motion:reduce){.intro .q,.vivi{animation:none;opacity:1;transform:none}}
 @media (max-width:370px){.crew{gap:12px 4px}.who span{font-size:12.5px}}
+/* bacheca */
+.bh{display:flex;gap:14px;align-items:center}
+.bh img{width:84px;height:84px;border-radius:50%;border:3px solid rgba(255,255,255,.85);flex:0 0 auto}
+.bh h2{margin:0}
+.prog{height:12px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--coral));border-radius:99px;transition:width .4s}
+.prog-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.prog-top b{font-size:18px;color:var(--champagne)}
+.acard{background:var(--glass);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.acard summary{list-style:none;display:flex;gap:12px;align-items:center;padding:14px 16px;cursor:pointer}
+.acard summary::-webkit-details-marker{display:none}
+.acard summary .at{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.acard summary .at b{font-size:17px}
+.acard summary .cnt{font-family:var(--mono);font-size:12px;color:var(--gold);white-space:nowrap}
+.acard summary::after{content:"›";font-size:22px;color:var(--muted);transition:transform .2s}
+.acard[open] summary::after{transform:rotate(90deg)}
+.abody{padding:0 16px 16px;display:flex;flex-direction:column;gap:12px}
+.ablk{background:rgba(4,10,28,.4);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.ablk p{margin:0}
+.ablk .face{display:flex;gap:10px;align-items:center}
+.ablk .face img{width:52px;height:52px;border-radius:50%;border:2px solid rgba(255,255,255,.8)}
+.bgoal{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:6px}
+.bgoal.ok b{text-decoration:line-through;text-decoration-color:var(--gold);opacity:.8}
+.st{display:flex;gap:6px;flex-wrap:wrap}
+.st .chip{font-size:13px;padding:6px 10px}
+.edit{align-self:flex-start;font:inherit;font-size:13px;color:var(--champagne);background:none;border:1px solid var(--line);border-radius:99px;padding:6px 12px;cursor:pointer}
+.skip-amb{align-self:center;font:inherit;font-size:14px;color:var(--muted);background:none;border:none;text-decoration:underline;cursor:pointer;padding:6px}
+.warn{border:1px solid rgba(243,197,107,.5);background:rgba(243,197,107,.08);border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.45}
 </style>
 </head>
 <body>
@@ -198,19 +226,22 @@ var CHECKS = [['20270401','1 aprile'],['20270701','1 luglio'],['20271001','1 ott
 
 /* ---------- stato ---------- */
 var S = null, step = 0, STEPS = [];
-function blank(p){ var o = {person:p, y26:{}, close:{best:'',leave:''}, y27:{}, word:'', buddy:'', letterQ:{grato:'',spero:'',ricorda:''}, letter:'', letterEdited:false, includeDiary:true, share:'word', shareGoals:{}, remind:'2w', step:0};
+function blank(p){ var o = {person:p, y26:{}, close:{best:'',leave:''}, y27:{}, word:'', buddy:'', letterQ:{grato:'',spero:'',ricorda:''}, letter:'', letterEdited:false, includeDiary:true, share:'word', shareGoals:{}, remind:'2w', step:0, done:false, ts:0};
   AMB.forEach(function(a){ o.y26[a.id] = {story:'',lesson:'',word:'',sat:0}; o.y27[a.id] = {word:'',why:'',goals:[]}; }); return o; }
 function key(p){ return 'mio2027:' + p; }
-function save(){ if (!S) return; S.step = step; try { localStorage.setItem(key(S.person), JSON.stringify(S)); localStorage.setItem('mio2027:last', S.person); } catch(e){} }
+function save(){ if (!S) return; S.step = step; S.ts = Date.now(); try { localStorage.setItem(key(S.person), JSON.stringify(S)); localStorage.setItem('mio2027:last', S.person); } catch(e){} }
 function load(p){ try { var t = localStorage.getItem(key(p)); if (t){ var o = JSON.parse(t), b = blank(p); for (var k in b) if (!(k in o)) o[k] = b[k];
     AMB.forEach(function(a){
       o.y26[a.id] = o.y26[a.id] || {}; ['story','lesson','word'].forEach(function(f){ if (typeof o.y26[a.id][f] !== 'string') o.y26[a.id][f] = ''; }); if (typeof o.y26[a.id].sat !== 'number') o.y26[a.id].sat = 0;
       o.y27[a.id] = o.y27[a.id] || {}; ['word','why'].forEach(function(f){ if (typeof o.y27[a.id][f] !== 'string') o.y27[a.id][f] = ''; }); if (!Array.isArray(o.y27[a.id].goals)) o.y27[a.id].goals = [];
-      o.y27[a.id].goals.forEach(function(g){ ['text','first','firstDate','ifx','then'].forEach(function(f){ if (typeof g[f] !== 'string') g[f] = ''; }); if (!g.id) g.id = uid(); });
+      o.y27[a.id].goals.forEach(function(g){ ['text','first','firstDate','ifx','then','st'].forEach(function(f){ if (typeof g[f] !== 'string') g[f] = ''; }); if (!g.id) g.id = uid(); });
     });
     ['grato','spero','ricorda'].forEach(function(f){ if (typeof o.letterQ[f] !== 'string') o.letterQ[f] = ''; });
     if (['1w','2w','1m'].indexOf(o.remind) < 0) o.remind = '2w';
     return o; } } catch(e){} return null; }
+function isFem(){ return !!S && ['flaminia','ernestina','valentina'].indexOf(S.person) >= 0; }
+var FEMW = [['soddisfatto','soddisfatta'],['sincero','sincera'],['sei grato','sei grata'],['Fiero,','Fiera,'],['essere amato','essere amata'],['sentire vivo','sentire viva'],['da solo con me','da sola con me'],['te stesso','te stessa']];
+function femify(h){ if (!isFem()) return h; FEMW.forEach(function(w){ h = h.split(w[0]).join(w[1]); }); return h; }
 function person(id){ for (var i=0;i<PEOPLE.length;i++) if (PEOPLE[i].id===id) return PEOPLE[i]; return null; }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
 function uid(){ return Math.random().toString(36).slice(2,9); }
@@ -220,7 +251,7 @@ function buildSteps(){
   AMB.forEach(function(a){ STEPS.push('a26:'+a.id); });
   STEPS.push('close26');
   AMB.forEach(function(a){ STEPS.push('a27:'+a.id); });
-  STEPS.push('end27','letter','share');
+  STEPS.push('end27','letter','share','board');
 }
 buildSteps();
 
@@ -237,14 +268,14 @@ function scoreGoal(g){
   if (g.ifx && g.ifx.trim() && g.then && g.then.trim()) s += 35; else tips.push('Pensa al giorno in cui non avrai voglia. Cosa farai? Se succede ___, allora faccio ___.');
   return {s:s, tips:tips};
 }
-function level(s){ return s >= 90 ? ['🚀','Pronto all\'azione','s-high'] : s >= 70 ? ['🔥','Quasi pronto','s-high'] : s >= 40 ? ['💭','Buone intenzioni','s-mid'] : ['🌫️','Sogno nel cassetto','s-low']; }
+function level(s){ return s >= 90 ? ['🚀',(isFem()?'Pronta':'Pronto')+' all\'azione','s-high'] : s >= 70 ? ['🔥','Quasi '+(isFem()?'pronta':'pronto'),'s-high'] : s >= 40 ? ['💭','Buone intenzioni','s-mid'] : ['🌫️','Sogno nel cassetto','s-low']; }
 function allGoals(){ var out = []; AMB.forEach(function(a){ S.y27[a.id].goals.forEach(function(g){ if (g.text.trim()) out.push({a:a, g:g}); }); }); return out; }
 function totalScore(){ var gs = allGoals(); if (!gs.length) return 0; var t = 0; gs.forEach(function(x){ t += scoreGoal(x.g).s; }); return Math.round(t/gs.length); }
 
 /* ---------- render ---------- */
 var $screen = document.getElementById('screen'), $next = document.getElementById('nextBtn'), $back = document.getElementById('backBtn'), $bar = document.getElementById('bar');
 function go(i){
-  if (STEPS[step]==='close26' && i > step){ save(); passage(function(){ step = i; render(); }); return; }
+  if (STEPS[step]==='close26' && i > step && !S.done){ save(); passage(function(){ step = i; render(); }); return; }
   step = Math.max(0, Math.min(STEPS.length-1, i)); save(); render(); window.scrollTo(0,0);
 }
 function render(){
@@ -261,6 +292,8 @@ function render(){
       + '<div><b>🚀 Il mio 2027</b> · scegli gli obiettivi e li rendi concreti con il test "dalle parole ai fatti".</div>'
       + '<div><b>💌 La lettera</b> · te la spedisci al 31 dicembre 2027.</div>'
       + '<div><b>📲 Il gruppo</b> · condividi solo quello che vuoi tu, se vuoi.</div></div>'
+      + '<div class="warn">📌 <b>Aprilo in Safari o Chrome</b>, non dentro WhatsApp: le risposte restano salvate nel browser in cui scrivi, così riaprendo il link ritrovi tutto. Alla fine potrai anche salvarti una copia.</div>'
+      + (/WhatsApp|FBAN|FBAV|Instagram|Line\//.test(navigator.userAgent) ? '<div class="warn">⚠️ Sembra che tu sia dentro un\'app. Tocca i tre puntini o il simbolo di condivisione e scegli <b>Apri nel browser</b>.</div>' : '')
       + '<p class="small">Trovati un angolo tranquillo: ci vogliono 15-20 minuti. Puoi fermarti quando vuoi, riaprendo il link riprendi da dove eri.</p></div></section>';
     nextLabel = 'Iniziamo';
   }
@@ -285,7 +318,7 @@ function render(){
       + satHTML(d.sat)
       + fieldTA('lesson','Cosa hai capito di te?','Una cosa che hai imparato, anche da quello che è andato storto.',d.lesson,70)
       + fieldIN('word','Una parola per questo ambito nel 2026','es. Rinascita',d.word)
-      + '</div><span class="private">🔒 Resta sul tuo telefono</span></section>';
+      + '</div><span class="private">🔒 Resta sul tuo telefono</span>'+skipBtn()+'</section>';
   }
   else if (id === 'close26'){
     var words = AMB.filter(function(a){ return S.y26[a.id].word.trim(); }).map(function(a){ return '<span class="chip" aria-pressed="false">'+a.ic+' '+esc(S.y26[a.id].word)+'</span>'; }).join('');
@@ -308,7 +341,7 @@ function render(){
       + '<div id="goals" style="display:flex;flex-direction:column;gap:12px">' + e.goals.map(function(g,i){ return goalHTML(g,i); }).join('') + '</div>'
       + '<div class="chips"><button type="button" class="chip add" data-addgoal="">+ Scrivi un obiettivo</button>'
       + b.sug.map(function(s){ return '<button type="button" class="chip" data-addgoal="'+esc(s)+'">'+esc(s)+'</button>'; }).join('') + '</div>'
-      + '<p class="small">Tocca un esempio per partire da lì e rendilo tuo.</p></section>';
+      + '<p class="small">Tocca un esempio per partire da lì e rendilo tuo.</p>'+skipBtn()+'</section>';
   }
   else if (id === 'end27'){
     var gs = allGoals(), tot = totalScore(), lv = level(tot);
@@ -370,12 +403,53 @@ function render(){
       + '<div class="row"><a class="btn" id="remApple" href="#">🍎 Calendario iPhone</a><a class="btn" id="remGoogle" href="#" target="_blank" rel="noopener">📅 Google Calendar</a></div>'
       + '<p class="small">Tocca quello che usi: si apre subito il calendario con il promemoria pronto, devi solo confermare con <b>Aggiungi</b>. Arriva la domenica alle 19, dal 10 gennaio; il 31 dicembre c\'è anche quello della lettera. Su iPhone, se hai aperto il link da WhatsApp, passa prima a Safari.</p>'
       + '<a class="small" id="remLetter" href="#" target="_blank" rel="noopener" style="color:var(--champagne)">💌 Google Calendar: aggiungi anche il promemoria della lettera (31/12/2027)</a></div>'
-      + '<div class="panel" style="text-align:center;align-items:center"><h2>Buon <span class="gold">2027</span>, '+esc(person(S.person).name)+' ✨</h2><p class="small">Per i check torna qui: trovi tutto quello che hai scritto.</p></div></section>';
+      + '<div class="panel" style="text-align:center;align-items:center"><h2>Buon <span class="gold">2027</span>, '+esc(person(S.person).name)+' ✨</h2><p class="small">Tocca <b>Fatto</b>: da qui in poi, riaprendo il link, trovi la tua bacheca con tutto quello che hai scritto.</p></div></section>';
     nextLabel = '🎆 Fatto';
   }
-  $screen.innerHTML = html;
+  else if (id === 'board'){
+    var bg = allGoals(), nd = bg.filter(function(x){ return x.g.st==='done'; }).length, ni = bg.filter(function(x){ return x.g.st==='doing'; }).length;
+    html = '<section class="screen"><p class="eyebrow">La mia bacheca</p>'
+      + '<div class="bh"><img src="../avatar/'+S.person+'.svg" alt=""><div><h2>Il mio <span class="gold">2027</span></h2>'
+      + (S.word.trim() ? '<p class="small">La mia parola: <b style="color:var(--gold)">'+esc(S.word.trim().toUpperCase())+'</b></p>' : '') + '</div></div>'
+      + '<div class="panel">' + (bg.length
+        ? '<div class="prog-top"><b>✅ '+nd+' su '+bg.length+' fatti</b><span class="small">🟡 '+ni+' in corso</span></div><div class="prog"><i style="width:'+Math.round(nd/bg.length*100)+'%"></i></div>'
+          + '<p class="small">Quando arriva il promemoria apri qui, tocca lo stato dei tuoi obiettivi: un minuto e il check è fatto.</p>'
+        : '<p class="small">Non hai ancora obiettivi. Apri un ambito e tocca <b>Modifica</b> per aggiungerne.</p>') + '</div>'
+      + AMB.map(boardCard).join('')
+      + '<div class="panel"><p class="eyebrow">💾 Non perdere niente</p><p class="small">Tutto è salvato solo in questo browser. Mandati una copia: è un link che, aperto su qualsiasi telefono, ti riporta qui con tutte le tue risposte. Rifallo dopo ogni modifica importante.</p>'
+      + '<div class="row"><button type="button" class="btn primary" id="saveCopy">💾 Salva una copia</button><a class="btn" id="mailCopy" href="#">📧 Mandala alla mia email</a></div></div>'
+      + '<div class="panel"><div class="row"><button type="button" class="btn" data-goto="letter">💌 Rileggi la lettera</button><button type="button" class="btn" data-goto="share">📲 Card e promemoria</button></div></div></section>';
+    nextLabel = '✨ Buon 2027';
+  }
+  $screen.innerHTML = femify(html);
+  if (S && S.done && id !== 'board' && id !== 'intro' && id !== 'who'){ nextLabel = '✓ Torna alla bacheca'; nextOff = false; }
   $next.textContent = nextLabel; $next.disabled = nextOff;
   after(id);
+}
+function skipBtn(){ return S.done ? '' : '<button type="button" class="skip-amb" data-skip="1">Su questo non ho niente da dire, salta →</button>'; }
+var boardOpen = {};
+var STL = [['','⏳ Da iniziare'],['doing','🟡 In corso'],['done','✅ Fatto']];
+function boardCard(a){
+  var d = S.y26[a.id], e = S.y27[a.id], gl = e.goals.filter(function(g){ return g.text.trim(); }), nd = gl.filter(function(g){ return g.st==='done'; }).length;
+  var sub = (d.word.trim() ? '2026 «'+esc(d.word.trim())+'»' : '2026') + ' → ' + (gl.length ? gl.length + (gl.length===1?' obiettivo':' obiettivi') : '2027');
+  var b26 = '<div class="ablk"><p class="eyebrow">Il mio 2026</p>'
+    + (d.sat ? '<div class="face"><img data-mood="'+d.sat+'" src="../avatar/'+S.person+'.svg" alt=""><span><b>'+d.sat+'/10</b> · '+SATL[d.sat]+'</span></div>' : '')
+    + (d.word.trim() ? '<p>Parola: <b>'+esc(d.word.trim())+'</b></p>' : '')
+    + (d.story.trim() ? '<p class="small">'+esc(d.story.trim())+'</p>' : '')
+    + (d.lesson.trim() ? '<p>💡 <b>Ho capito:</b> '+esc(d.lesson.trim())+'</p>' : '')
+    + (!d.sat && !d.word.trim() && !d.story.trim() && !d.lesson.trim() ? '<p class="small">Niente scritto.</p>' : '')
+    + '<button type="button" class="edit" data-edit="a26:'+a.id+'">✏️ Modifica</button></div>';
+  var b27 = '<div class="ablk"><p class="eyebrow">Il mio 2027</p>'
+    + (e.word.trim() ? '<p><b>Cosa voglio che accada:</b> '+esc(e.word.trim())+'</p>' : '')
+    + (e.why.trim() ? '<p class="small"><b>'+esc(a.q27)+'</b> '+esc(e.why.trim())+'</p>' : '')
+    + gl.map(function(g){ return '<div class="bgoal'+(g.st==='done'?' ok':'')+'"><b>🎯 '+esc(g.text.trim())+'</b>'
+        + (g.first.trim() ? '<span class="small">↳ primo passo: '+esc(g.first.trim())+(g.firstDate?' (entro il '+itDate(g.firstDate)+')':'')+'</span>' : '')
+        + (g.ifx.trim() && g.then.trim() ? '<span class="small">↳ piano B: se '+esc(g.ifx.trim())+', allora '+esc(g.then.trim())+'</span>' : '')
+        + '<div class="st">' + STL.map(function(o){ return '<button type="button" class="chip" data-st="'+a.id+'|'+g.id+'|'+o[0]+'" aria-pressed="'+((g.st||'')===o[0])+'">'+o[1]+'</button>'; }).join('') + '</div></div>'; }).join('')
+    + (!e.word.trim() && !e.why.trim() && !gl.length ? '<p class="small">Niente scritto, per ora.</p>' : '')
+    + '<button type="button" class="edit" data-edit="a27:'+a.id+'">✏️ Modifica'+(gl.length?'':' o aggiungi obiettivi')+'</button></div>';
+  return '<details class="acard" data-amb="'+a.id+'"'+(boardOpen[a.id]?' open':'')+'><summary><span class="amb-ic">'+a.ic+'</span><span class="at"><b>'+a.name+'</b><span class="small">'+sub+'</span></span>'
+    + (gl.length ? '<span class="cnt">'+nd+'/'+gl.length+' ✅</span>' : '') + '</summary><div class="abody">'+b26+b27+'</div></details>';
 }
 function ambById(i){ for (var k=0;k<AMB.length;k++) if (AMB[k].id===i) return AMB[k]; }
 function fieldTA(f,lab,ph,val,h){ var i = 'f-'+f; return '<div class="field"><label for="'+i+'">'+lab+'</label><textarea id="'+i+'" data-f="'+f+'" placeholder="'+esc(ph)+'"'+(h?' style="min-height:'+h+'px"':'')+'>'+esc(val)+'</textarea></div>'; }
@@ -434,16 +508,27 @@ function updSat(v){ var f = document.getElementById('satFace'), t = document.get
 /* ---------- eventi ---------- */
 document.getElementById('topRight').addEventListener('click', function(){ step = 1; render(); });
 $back.addEventListener('click', function(){ go(step-1); });
-$next.addEventListener('click', function(){ if (STEPS[step]==='share'){ burstHere(); toast('Buon 2027! ✨'); return; } go(step+1); });
+var BOARD = STEPS.indexOf('board');
+$next.addEventListener('click', function(){ var id = STEPS[step];
+  if (id==='board'){ burstHere(); return; }
+  if (id==='share' && !S.done){ S.done = true; save(); burstHere(); setTimeout(function(){ go(BOARD); }, 2500); return; }
+  if (S && S.done && id!=='intro' && id!=='who'){ go(BOARD); return; }
+  go(step+1); });
 $screen.addEventListener('click', function(ev){
-  var t = ev.target.closest('button,[data-who]'); if (!t) return;
-  if (t.dataset.who){ var p = t.dataset.who; S = load(p) || blank(p); save(); render(); setTimeout(function(){ go(S.step > 2 ? S.step : 2); }, 220); return; }
+  var t = ev.target.closest('button,[data-who]'); if (!t || t.tagName==='SUMMARY') return;
+  if (t.dataset.who){ var p = t.dataset.who; S = load(p) || blank(p); save(); render(); setTimeout(function(){ go(S.done ? BOARD : (S.step > 2 ? S.step : 2)); }, 220); return; }
   var id = STEPS[step];
-  if ('addgoal' in t.dataset){ var a = id.slice(4); S.y27[a].goals.push({id:uid(),text:t.dataset.addgoal,freq:'',first:'',firstDate:'',ifx:'',then:''}); save(); render();
+  if ('addgoal' in t.dataset){ var a = id.slice(4); S.y27[a].goals.push({id:uid(),text:t.dataset.addgoal,freq:'',first:'',firstDate:'',ifx:'',then:'',st:''}); save(); render();
     var gl = document.querySelectorAll('.goal'); if (gl.length) gl[gl.length-1].scrollIntoView({behavior:'smooth',block:'center'}); return; }
   if ('delgoal' in t.dataset){ S.y27[id.slice(4)].goals.splice(+t.dataset.delgoal,1); save(); render(); return; }
   if (t.dataset.freq){ var box = t.closest('.goal'), g = S.y27[id.slice(4)].goals[+box.dataset.g]; g.freq = g.freq===t.dataset.freq ? '' : t.dataset.freq;
     box.querySelectorAll('[data-freq]').forEach(function(c){ c.setAttribute('aria-pressed', c.dataset.freq===g.freq); }); refreshGoal(box,g); save(); return; }
+  if (t.dataset.skip){ go(step+1); return; }
+  if (t.dataset.edit){ go(STEPS.indexOf(t.dataset.edit)); return; }
+  if (t.dataset.goto){ go(STEPS.indexOf(t.dataset.goto)); return; }
+  if (t.dataset.st){ var q = t.dataset.st.split('|'), gg = S.y27[q[0]].goals.filter(function(x){ return x.id===q[1]; })[0];
+    if (gg){ gg.st = q[2]; save(); boardOpen[q[0]] = true; var y = window.scrollY; render(); window.scrollTo(0,y); if (q[2]==='done') toast('Grande! Un passo in più ✨'); } return; }
+  if (t.id === 'saveCopy'){ saveCopy(); return; }
   if (t.dataset.remind){ S.remind = t.dataset.remind; save(); document.querySelectorAll('[data-remind]').forEach(function(c){ c.setAttribute('aria-pressed', c.dataset.remind===S.remind); }); remLinks(); return; }
   if (t.id === 'regen'){ S.letterEdited = false; S.letter = composeLetter(); document.getElementById('letterTxt').value = S.letter; save(); toast('Lettera riscritta'); return; }
   if (t.id === 'copyLetter'){ copy(S.letter, 'Lettera copiata'); return; }
@@ -477,7 +562,28 @@ function after(id){
       b.href = 'mailto:' + encodeURIComponent(m.value.trim()) + '?subject=' + encodeURIComponent('💌 Da me, 1° gennaio 2027') + '&body=' + encodeURIComponent(fullLetter()); }
     m.addEventListener('input', upd); document.getElementById('letterTxt').addEventListener('input', upd); document.getElementById('diary').addEventListener('change', upd); upd(); }
   if (id === 'share'){ remLinks(); if (S.share !== 'none') drawCard(); }
+  if (id === 'board'){
+    document.querySelectorAll('.acard').forEach(function(dt){ dt.addEventListener('toggle', function(){ boardOpen[dt.dataset.amb] = dt.open; }); });
+    var ims = document.querySelectorAll('img[data-mood]'); if (ims.length) loadMood(S.person, function(){ ims.forEach(function(im){ im.src = moodSVG(S.person, +im.dataset.mood); }); });
+    copyCode = ''; pack().then(function(c){ copyCode = c; var m = document.getElementById('mailCopy'), em = ''; try { em = localStorage.getItem('mio2027:mail') || ''; } catch(e){}
+      if (m) m.href = 'mailto:' + encodeURIComponent(em) + '?subject=' + encodeURIComponent('💾 Copia del mio 2027') + '&body=' + encodeURIComponent('Apri questo link per ritrovare tutto il tuo 2027:\n\n' + copyUrl()); }).catch(function(){}); }
 }
+
+/* ---------- copia di sicurezza ---------- */
+var copyCode = '';
+function b64u(b){ var s = ''; for (var i=0;i<b.length;i++) s += String.fromCharCode(b[i]); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
+function unb64u(t){ t = t.replace(/-/g,'+').replace(/_/g,'/'); while (t.length % 4) t += '='; var s = atob(t), b = new Uint8Array(s.length); for (var i=0;i<s.length;i++) b[i] = s.charCodeAt(i); return b; }
+function pack(){ var raw = new TextEncoder().encode(JSON.stringify(S));
+  if (window.CompressionStream){ try { return new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer().then(function(ab){ return 'z' + b64u(new Uint8Array(ab)); }); } catch(e){} }
+  return Promise.resolve('j' + b64u(raw)); }
+function unpack(c){ var b = unb64u(c.slice(1));
+  if (c[0]==='z') return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text().then(JSON.parse);
+  return Promise.resolve(JSON.parse(new TextDecoder().decode(b))); }
+function copyUrl(){ return SITE + '#d=' + copyCode; }
+function saveCopy(){ if (!copyCode) return toast('Un attimo, la sto preparando…');
+  var u = copyUrl();
+  if (navigator.share){ navigator.share({title:'Il mio 2027 · copia', text:'La copia del mio 2027: aprila per ritrovare tutto.', url:u}).catch(function(){}); return; }
+  copy(u, 'Link copiato: mandalo a te stesso, in chat o per email'); }
 
 /* ---------- lettera ---------- */
 function composeLetter(){
@@ -504,7 +610,7 @@ function composeLetter(){
         if (g.first.trim()) L.push('   primo passo: ' + g.first.trim() + (g.firstDate ? ' (entro il ' + itDate(g.firstDate) + ')' : ''));
         if (g.ifx.trim() && g.then.trim()) L.push('   piano B: se ' + g.ifx.trim() + ', allora ' + g.then.trim()); }); }); }
   if (S.letterQ.spero.trim()){ L.push(''); L.push('Spero che tu sia diventat' + (fem?'a':'o') + ' così: ' + S.letterQ.spero.trim()); }
-  L.push(''); L.push('Mentre leggi, chiediti con calma: chi sei diventato? Se ce l\'hai fatta, festeggia, te lo sei meritato. Se no, non giudicarti: chiediti cosa hai imparato, come ho fatto oggi con il 2026. A volte la strada cambia, e va bene così.');
+  L.push(''); L.push('Mentre leggi, chiediti con calma: chi sei diventat' + (fem?'a':'o') + '? Se ce l\'hai fatta, festeggia, te lo sei meritat' + (fem?'a':'o') + '. Se no, non giudicarti: chiediti cosa hai imparato, come ho fatto oggi con il 2026. A volte la strada cambia, e va bene così.');
   if (S.letterQ.ricorda.trim()){ L.push(''); L.push('Non dimenticare mai: ' + S.letterQ.ricorda.trim()); }
   L.push(''); L.push('Un\'ultima cosa: prima di chiudere questa email, scrivine un\'altra al te del 2028. Facciamola diventare la nostra abitudine.');
   L.push(''); L.push('Con affetto,'); L.push(nm);
@@ -633,7 +739,7 @@ function passage(done){
   setTimeout(function(){ done(); }, 3800);
   setTimeout(function(){ p.classList.add('gone'); p.setAttribute('aria-hidden','true'); }, reduce ? 1500 : 4400);
 }
-function burstHere(){ var p = document.getElementById('pass'); document.getElementById('passMsg').textContent = 'Buon 2027! Ci rivediamo al primo check, il 1° aprile.';
+function burstHere(){ var p = document.getElementById('pass'); document.getElementById('passMsg').textContent = 'Buon 2027! Ci rivediamo al primo promemoria.';
   var y = p.querySelector('.yr'); y.querySelector('.old').textContent = '✨'; passage(function(){});
   setTimeout(function(){ var o = p.querySelector('.yr .old'); if (o) o.textContent = '2026'; document.getElementById('passMsg').textContent = 'Il 2026 è chiuso. Ora scegli il tuo 2027.'; }, 5000); }
 
@@ -644,9 +750,20 @@ function burstHere(){ var p = document.getElementById('pass'); document.getEleme
   requestAnimationFrame(function(){ fireworks(document.getElementById('introFw'), 6600); });
 })();
 /* ---------- avvio ---------- */
-try { var last = localStorage.getItem('mio2027:last'); if (last && person(last)) { S = load(last); } } catch(e){}
-if (S && S.step > 1){ step = Math.min(S.step, STEPS.length-1); }
-render();
+function start(){
+  try { var last = localStorage.getItem('mio2027:last'); if (last && person(last)) { S = load(last); } } catch(e){}
+  if (S && S.done) step = BOARD; else if (S && S.step > 1){ step = Math.min(S.step, STEPS.length-1); }
+  render(); }
+if (location.hash.indexOf('#d=') === 0){
+  unpack(location.hash.slice(3)).then(function(o){
+    if (!o || !person(o.person)) throw 0;
+    var cur = load(o.person);
+    if (cur && (cur.ts||0) > (o.ts||0)) toast('Su questo telefono c\'è già una versione più recente');
+    else { localStorage.setItem(key(o.person), JSON.stringify(o)); localStorage.setItem('mio2027:last', o.person); setTimeout(function(){ toast('Ho ritrovato il tuo 2027 ✨'); }, 600); }
+    try { history.replaceState(null, '', location.pathname); } catch(e){}
+    start();
+  }).catch(function(){ toast('Il link della copia non funziona'); start(); });
+} else start();
 })();
 </script>
 </body>
