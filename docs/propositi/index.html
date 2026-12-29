@@ -302,7 +302,7 @@ function render(){
     html = '<section class="screen"><p class="eyebrow">Il mio 2027 · '+m+' di '+AMB.length+'</p>'
       + '<div class="amb-head"><span class="amb-ic">'+b.ic+'</span><div><h2>'+b.name+'</h2></div></div>'
       + '<div class="panel">'+fieldTA('w27', w26 ? 'Il 2026, per te, in questo ambito è stato <span class="gold">«'+esc(w26)+'»</span>. Nel 2027 cosa vuoi che accada?' : 'Nel 2027, in questo ambito, cosa vuoi che accada?', 'Racconta il 2027 che vorresti, come se fosse già successo.', e.word, 70)
-      + fieldTA('why',b.q27,b.h27,e.why,70) + '</div>'
+      + fieldTA('why',b.q27+' <span class="hint">· oppure scrivi liberamente quello che senti</span>',b.h27,e.why,70) + '</div>'
       + (b.id==='amore' ? '<p class="small">In coppia o single, scegli quello che fa per te: anche mettersi in gioco è un obiettivo.</p>' : '')
       + '<div class="field"><span class="lbl">I tuoi obiettivi <span class="hint">· quanti vuoi, anche nessuno</span></span></div>'
       + '<div id="goals" style="display:flex;flex-direction:column;gap:12px">' + e.goals.map(function(g,i){ return goalHTML(g,i); }).join('') + '</div>'
