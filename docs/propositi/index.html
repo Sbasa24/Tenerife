@@ -180,9 +180,9 @@ var PEOPLE = [
 var AMB = [
   {id:'salute',q27:'Come vuoi sentirti nelle tue giornate?',h27:'Più energia, più calma, più forza? Descrivi una tua giornata tipo, a fine 2027.',ic:'💪',name:'Salute',q:'Come stavano il tuo corpo e la tua testa? Sonno, energia, stress, cura di te.',
    sug:['Allenarmi 3 volte a settimana','Dormire almeno 7 ore a notte','Camminare 8.000 passi al giorno','Fare un check-up entro marzo']},
-  {id:'lavoro',q27:'Cosa ti darebbe davvero, riuscirci?',h27:'Più libertà, più sicurezza, più soddisfazione? Cosa cambierebbe per te.',ic:'💼',name:'Lavoro e soldi',q:'Cosa ti ha dato e cosa ti ha tolto il lavoro quest\'anno? E i soldi, come li hai vissuti?',
+  {id:'lavoro',q27:'Come ti sentiresti se ci dovessi riuscire?',h27:'Fiero, libero, tranquillo? Immagina quel momento.',ic:'💼',name:'Lavoro e soldi',q:'Cosa ti ha dato e cosa ti ha tolto il lavoro quest\'anno? E i soldi, come li hai vissuti?',
    sug:['Fare 1 corso di formazione entro giugno','Mettere da parte il 10% dello stipendio ogni mese','Chiedere un feedback ogni 3 mesi','Leggere 1 libro del mio settore ogni 2 mesi']},
-  {id:'famiglia',q27:'Quale momento con la tua famiglia vuoi ricordare a fine 2027?',h27:'Una cena, un viaggio, una telefonata, una parola detta finalmente.',ic:'👨‍👩‍👧',name:'Famiglia',q:'Com\'è stato il rapporto con la tua famiglia? Più vicino, più lontano, diverso?',
+  {id:'famiglia',q27:'Che cosa vorresti fare per loro?',h27:'Un gesto, del tempo, una parola detta finalmente.',ic:'👨‍👩‍👧',name:'Famiglia',q:'Com\'è stato il rapporto con la tua famiglia? Più vicino, più lontano, diverso?',
    sug:['Chiamare i miei 2 volte a settimana','1 pranzo al mese tutti insieme','1 viaggio con la mia famiglia','Farmi insegnare 3 ricette di casa']},
   {id:'amore',q27:'Che amore vuoi dare e ricevere quest\'anno?',h27:'Che tu sia in coppia o single: come vuoi amare, e come vuoi essere amato.',ic:'❤️',name:'Amore',q:'In coppia o single: com\'è stata la tua vita sentimentale? Anche una fine può insegnare molto.',
    sug:['Dire sì a 1 invito o esperienza nuova al mese','Fare io la prima mossa, senza aspettare','Iscrivermi a 1 corso o gruppo per conoscere gente nuova','1 serata al mese da solo con me, per capire cosa voglio','In coppia: 1 serata solo per noi ogni settimana','In coppia: 1 weekend fuori ogni 3 mesi']},
@@ -202,7 +202,15 @@ function blank(p){ var o = {person:p, y26:{}, close:{best:'',leave:''}, y27:{}, 
   AMB.forEach(function(a){ o.y26[a.id] = {story:'',lesson:'',word:'',sat:0}; o.y27[a.id] = {word:'',why:'',goals:[]}; }); return o; }
 function key(p){ return 'mio2027:' + p; }
 function save(){ if (!S) return; S.step = step; try { localStorage.setItem(key(S.person), JSON.stringify(S)); localStorage.setItem('mio2027:last', S.person); } catch(e){} }
-function load(p){ try { var t = localStorage.getItem(key(p)); if (t){ var o = JSON.parse(t), b = blank(p); for (var k in b) if (!(k in o)) o[k] = b[k]; return o; } } catch(e){} return null; }
+function load(p){ try { var t = localStorage.getItem(key(p)); if (t){ var o = JSON.parse(t), b = blank(p); for (var k in b) if (!(k in o)) o[k] = b[k];
+    AMB.forEach(function(a){
+      o.y26[a.id] = o.y26[a.id] || {}; ['story','lesson','word'].forEach(function(f){ if (typeof o.y26[a.id][f] !== 'string') o.y26[a.id][f] = ''; }); if (typeof o.y26[a.id].sat !== 'number') o.y26[a.id].sat = 0;
+      o.y27[a.id] = o.y27[a.id] || {}; ['word','why'].forEach(function(f){ if (typeof o.y27[a.id][f] !== 'string') o.y27[a.id][f] = ''; }); if (!Array.isArray(o.y27[a.id].goals)) o.y27[a.id].goals = [];
+      o.y27[a.id].goals.forEach(function(g){ ['text','first','firstDate','ifx','then'].forEach(function(f){ if (typeof g[f] !== 'string') g[f] = ''; }); if (!g.id) g.id = uid(); });
+    });
+    ['grato','spero','ricorda'].forEach(function(f){ if (typeof o.letterQ[f] !== 'string') o.letterQ[f] = ''; });
+    if (['1w','2w','1m'].indexOf(o.remind) < 0) o.remind = '2w';
+    return o; } } catch(e){} return null; }
 function person(id){ for (var i=0;i<PEOPLE.length;i++) if (PEOPLE[i].id===id) return PEOPLE[i]; return null; }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
 function uid(){ return Math.random().toString(36).slice(2,9); }
