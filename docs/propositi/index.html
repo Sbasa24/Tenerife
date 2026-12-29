@@ -121,10 +121,30 @@ canvas.preview{width:100%;height:auto;border-radius:16px;border:1px solid var(--
 @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 .screen{display:flex;flex-direction:column;gap:18px;animation:rise .45s ease}
 @media (prefers-reduced-motion:reduce){.screen,.pass .old,.pass .new,.pass .msg{animation:none;opacity:1;transform:none}.pass .old{display:none}}
+/* intro con la frase */
+.intro{position:fixed;inset:0;z-index:40;display:grid;place-items:center;text-align:center;cursor:pointer;
+  padding:max(24px,env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) max(24px,env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px));
+  background:radial-gradient(80% 60% at 50% 40%,#16295a,#060c1d);transition:opacity .6s ease,visibility .6s}
+.intro.gone{opacity:0;visibility:hidden;pointer-events:none}
+.intro canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.intro .q{position:relative;font-size:clamp(21px,5.8vw,32px);font-weight:600;line-height:1.3;color:var(--foam);max-width:19ch;margin:0;opacity:0;transform:translateY(10px);animation:qin .9s .2s ease forwards}
+.vivi{display:block;font-weight:800;font-size:clamp(50px,16vw,110px);line-height:1.05;margin:12px auto 0;padding:0 .12em;opacity:0;transform:scale(.2);
+  background:linear-gradient(90deg,#f3c56b,#ff7a59,#ff4f9a,#a46bff,#4fc3ff,#6fe0b0,#ffd23f,#f3c56b);background-size:300% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:boom2 1.1s 1.6s cubic-bezier(.2,1.6,.4,1) forwards,shine 3s linear infinite}
+.intro .skip{position:absolute;bottom:max(18px,env(safe-area-inset-bottom,0px));left:0;right:0;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);opacity:.75}
+@keyframes qin{to{opacity:1;transform:none}}
+@keyframes boom2{0%{transform:scale(.2) rotate(-6deg);opacity:0}60%{transform:scale(1.15) rotate(2deg);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes shine{to{background-position:300% 0}}
+@media (prefers-reduced-motion:reduce){.intro .q,.vivi{animation:none;opacity:1;transform:none}}
 @media (max-width:370px){.crew{gap:12px 4px}.who span{font-size:12.5px}}
 </style>
 </head>
 <body>
+<div class="intro" id="intro" role="dialog" aria-label="Benvenuti nel 2027">
+  <canvas id="introFw"></canvas>
+  <p class="q">Nel nuovo anno, per fare la differenza, bisogna<span class="vivi">VIVERLO</span></p>
+  <span class="skip">Tocca per entrare</span>
+</div>
 <div class="wrap">
   <div class="top"><span id="topLeft">Capodanno a Tenerife · 2027</span><button type="button" id="topRight" hidden>Ricomincia</button></div>
   <div class="bar" aria-hidden="true"><i id="bar"></i></div>
@@ -547,6 +567,12 @@ function burstHere(){ var p = document.getElementById('pass'); document.getEleme
   var y = p.querySelector('.yr'); y.querySelector('.old').textContent = '✨'; passage(function(){});
   setTimeout(function(){ var o = p.querySelector('.yr .old'); if (o) o.textContent = '2026'; document.getElementById('passMsg').textContent = 'Il 2026 è chiuso. Ora scegli il tuo 2027.'; }, 5000); }
 
+/* ---------- intro ---------- */
+(function(){ var el = document.getElementById('intro'), done = false;
+  function close(){ if (done) return; done = true; el.classList.add('gone'); setTimeout(function(){ el.remove(); }, 700); }
+  el.addEventListener('click', close); setTimeout(close, reduce ? 2600 : 6200);
+  requestAnimationFrame(function(){ fireworks(document.getElementById('introFw'), 6000); });
+})();
 /* ---------- avvio ---------- */
 try { var last = localStorage.getItem('mio2027:last'); if (last && person(last)) { S = load(last); } } catch(e){}
 if (S && S.step > 1){ step = Math.min(S.step, STEPS.length-1); }
